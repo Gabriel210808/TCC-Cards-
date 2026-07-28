@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de Cartas - Escolher Equipe</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Neue', 'Comic Sans MS', sans-serif; }
+
+body { background: #f0f0f5; min-height: 100vh; padding: 20px; }
+
+/* ===== TOPO ===== */
+.topo-banco {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 1200px; margin: 0 auto 20px; padding: 15px 25px;
+  background: #fff; border: 4px solid #000; border-radius: 18px;
+  box-shadow: 5px 5px 0 #000; flex-wrap: wrap; gap: 15px;
+}
+
+.titulo-banco { font-size: 28px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+.titulo-banco::before { content: "📚"; font-size: 32px; }
+
+.contador-cartas {
+  font-size: 16px; font-weight: bold; background: #000; color: #fff;
+  padding: 6px 14px; border-radius: 20px;
+}
+
+/* ===== BOTAO CRIAR CARTA ===== */
+.btn-voltar {
+  padding: 12px 24px;
+  font-size: 18px;
+  font-weight: bold;
+  font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+  border: 4px solid #000;
+  border-radius: 16px;
+  cursor: pointer;
+  background: #44ff88;
+  color: #000;
+  box-shadow: 4px 4px 0 #000;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.btn-voltar:hover {
+  background: #00cc44;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 #000;
+}
+
+.btn-voltar:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+/* ===== BOTOES TOPO ===== */
+.botoes-topo { display: flex; gap: 35px; align-items: center; flex-wrap: wrap; }
+
+.btn-topo {
+  padding: 14px 32px; font-size: 16px; font-weight: bold; border: 3px solid #000;
+  border-radius: 10px; cursor: pointer; box-shadow: 3px 3px 0 #000;
+  transition: all 0.15s ease; font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+  margin: 0 5px;
+}
+.btn-topo:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #000; }
+.btn-topo:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+
+.btn-equipe { background: #5B7CFF; color: #fff; text-shadow: 1px 1px 0 #000; }
+.btn-equipe:hover { background: #3A5FDB; }
+.btn-equipe.ativo { background: #1a1a2e; color: #00d4ff; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5); transform: translate(1px, 1px); }
+
+.btn-importar { background: #44aaff; color: #fff; text-shadow: 1px 1px 0 #000; }
+.btn-limpar { background: #ff4444; color: #fff; text-shadow: 1px 1px 0 #000; }
+.btn-salvar { background: #44ff88; color: #000; }
+.btn-ver-equipes { background: #ffaa00; color: #000; }
+.btn-comprimir { background: #aa66ff; color: #fff; text-shadow: 1px 1px 0 #000; }
+
+/* ===== PAINEL DA EQUIPE ===== */
+.painel-equipe {
+  display: none; max-width: 1200px; margin: 0 auto 20px;
+  background: #1a1a2e; border: 4px solid #000; border-radius: 18px;
+  padding: 20px; box-shadow: 5px 5px 0 #000;
+}
+.painel-equipe.visivel { display: block; }
+
+.painel-equipe h3 { color: #00d4ff; font-size: 22px; margin-bottom: 15px; text-align: center; }
+
+.slots-equipe {
+  display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 15px;
+}
+
+.slot {
+  width: 200px; min-height: 260px; background: #16213e;
+  border: 3px dashed #00d4ff; border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #00d4ff; font-size: 18px; font-weight: bold; gap: 10px;
+  position: relative; overflow: hidden; transition: all 0.3s;
+}
+
+.slot.preenchido {
+  border: 4px solid #000; background: #fff; color: #333;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+}
+
+.slot-numero {
+  position: absolute; top: 8px; left: 12px;
+  background: #000; color: #fff; width: 28px; height: 28px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: bold;
+}
+
+.slot-img {
+  width: 100%; height: 120px; object-fit: cover;
+  border-bottom: 3px solid #000; background: #7bc9ff;
+  display: flex; align-items: center; justify-content: center; font-size: 40px;
+}
+.slot-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.slot-info { padding: 10px; text-align: center; width: 100%; }
+.slot-nome { font-size: 16px; font-weight: bold; margin-bottom: 4px; word-break: break-word; }
+.slot-rank {
+  display: inline-block; width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid #000; text-align: center; line-height: 24px;
+  font-weight: bold; font-size: 14px;
+}
+
+.btn-remover-slot {
+  margin-top: 8px; padding: 4px 12px; font-size: 12px; font-weight: bold;
+  border: 2px solid #000; border-radius: 8px; cursor: pointer;
+  background: #ff4444; color: #fff; box-shadow: 2px 2px 0 #000;
+  font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+}
+.btn-remover-slot:hover { background: #cc0000; }
+
+.info-equipe {
+  text-align: center; color: #ccc; font-size: 14px; margin-bottom: 10px;
+}
+
+.botoes-equipe {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+}
+
+/* ===== GRADE DE CARTAS ===== */
+.grade-cartas {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px; max-width: 1200px; margin: 0 auto;
+}
+
+.card-item {
+  background: #fff; border: 4px solid #000; border-radius: 16px;
+  overflow: hidden; box-shadow: 5px 5px 0 rgba(0,0,0,0.2);
+  transition: all 0.2s ease; position: relative; cursor: pointer;
+}
+.card-item:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 rgba(0,0,0,0.3); }
+
+.card-item.selecionada {
+  border-color: #44ff88; box-shadow: 0 0 20px rgba(68,255,136,0.6);
+  transform: scale(1.02);
+}
+.card-item.selecionada::after {
+  content: "✅"; position: absolute; top: 10px; right: 10px;
+  font-size: 28px; background: #44ff88; border: 3px solid #000;
+  border-radius: 50%; width: 40px; height: 40px; display: flex;
+  align-items: center; justify-content: center; z-index: 10;
+}
+
+.card-item.indisponivel {
+  opacity: 0.5; cursor: not-allowed; filter: grayscale(80%);
+}
+.card-item.indisponivel:hover { transform: none; box-shadow: 5px 5px 0 rgba(0,0,0,0.2); }
+
+.card-imagem {
+  width: 100%; height: 180px; object-fit: cover;
+  border-bottom: 3px solid #000; background: #7bc9ff;
+  display: flex; align-items: center; justify-content: center; font-size: 60px;
+}
+.card-imagem img { width: 100%; height: 100%; object-fit: cover; }
+
+.card-conteudo { padding: 12px; }
+.card-nome { font-size: 22px; font-weight: bold; margin-bottom: 5px; word-break: break-word; }
+.card-info {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+}
+.card-tipo {
+  font-size: 14px; background: #f0f0f0; padding: 3px 10px;
+  border-radius: 10px; border: 2px solid #000;
+}
+.card-rank {
+  width: 40px; height: 40px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 20px;
+  font-weight: bold; border: 3px solid #000; background: #fff;
+}
+.card-rank.rank-r { color: #7CFF6B; border-color: #7CFF6B; }
+.card-rank.rank-s { color: #00BFFF; border-color: #00BFFF; }
+.card-rank.rank-e { color: #A020F0; border-color: #A020F0; }
+.card-rank.rank-m { color: #FF2222; border-color: #FF2222; }
+.card-rank.rank-l { color: #FFD700; border-color: #FFD700; }
+.card-rank.rank-z {
+  background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+  color: #fff; text-shadow: 1px 1px 0 #000; border-color: #000;
+}
+
+.card-hp {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 16px; font-weight: bold; margin-bottom: 8px;
+}
+.card-hp::before { content: "❤️"; }
+
+.card-ataques {
+  font-size: 13px; color: #555; margin-bottom: 10px;
+  max-height: 60px; overflow: hidden;
+}
+.card-ataques span { display: block; margin: 2px 0; }
+
+.card-botoes { display: flex; gap: 8px; }
+.btn-card {
+  flex: 1; padding: 8px; font-size: 14px; font-weight: bold;
+  border: 2px solid #000; border-radius: 8px; cursor: pointer;
+  box-shadow: 2px 2px 0 #000; transition: all 0.1s ease;
+  font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+}
+.btn-card:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #000; }
+.btn-card:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+.btn-ver { background: #44aaff; color: #fff; }
+.btn-excluir { background: #ff4444; color: #fff; }
+.btn-exportar { background: #44ff88; color: #000; }
+.btn-editar { background: #ffaa00; color: #000; }
+
+/* ===== MODO EQUIPE ===== */
+.modo-equipe .card-item:not(.selecionada):not(.indisponivel) {
+  filter: grayscale(30%) sepia(20%) hue-rotate(180deg) saturate(1.3);
+}
+.modo-equipe .card-botoes { display: none !important; }
+.modo-equipe .card-conteudo { padding-bottom: 15px; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); z-index: 1000;
+  justify-content: center; align-items: center; padding: 20px;
+}
+.modal-overlay.aberto { display: flex; }
+.modal-conteudo {
+  background: #fff; border: 5px solid #000; border-radius: 20px;
+  max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto;
+  box-shadow: 10px 10px 0 rgba(0,0,0,0.3); position: relative;
+}
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 15px 20px; border-bottom: 3px solid #000;
+  background: #f5f5f5; border-radius: 15px 15px 0 0;
+}
+.modal-titulo { font-size: 24px; font-weight: bold; }
+.modal-fechar {
+  width: 36px; height: 36px; border: 3px solid #000; border-radius: 50%;
+  background: #ff4444; color: #fff; font-size: 20px; font-weight: bold;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 2px 2px 0 #000;
+}
+.modal-fechar:hover { background: #cc0000; }
+.modal-body { padding: 20px; }
+.modal-imagem {
+  width: 100%; height: 250px; object-fit: cover; border: 4px solid #000;
+  border-radius: 12px; margin-bottom: 15px; background: #7bc9ff;
+  display: flex; align-items: center; justify-content: center; font-size: 80px;
+}
+.modal-imagem img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.modal-info { margin-bottom: 10px; font-size: 18px; }
+.modal-label { font-weight: bold; display: inline-block; min-width: 80px; }
+.modal-ataques {
+  margin-top: 15px; padding: 10px; background: #f9f9f9;
+  border: 3px solid #000; border-radius: 10px;
+}
+.modal-ataques-titulo {
+  font-weight: bold; font-size: 18px; margin-bottom: 8px;
+  border-bottom: 2px solid #000; padding-bottom: 5px;
+}
+.modal-ataque-item { margin: 5px 0; font-size: 16px; }
+.modal-historia {
+  margin-top: 15px; padding: 10px; background: #fffbe5;
+  border: 3px solid #000; border-radius: 10px; font-style: italic;
+}
+
+/* ===== ESTADO VAZIO ===== */
+.vazio {
+  text-align: center; padding: 60px 20px; grid-column: 1 / -1;
+}
+.vazio-icone { font-size: 80px; margin-bottom: 15px; }
+.vazio-texto { font-size: 22px; font-weight: bold; color: #666; }
+.vazio-dica { font-size: 16px; color: #888; margin-top: 10px; }
+
+/* ===== INPUTS ===== */
+#inputImportar, #inputAlterarImagem { display: none; }
+
+/* ===== MSG MODO EQUIPE ===== */
+.msg-modo-equipe {
+  display: none; text-align: center; background: #5B7CFF; color: #fff;
+  padding: 10px; border: 3px solid #000; border-radius: 12px;
+  margin: 0 auto 20px; max-width: 1200px; font-size: 18px;
+  font-weight: bold; box-shadow: 4px 4px 0 #000;
+}
+.modo-equipe-ativo .msg-modo-equipe { display: block; }
+
+/* ===== LISTA DE EQUIPES SALVAS ===== */
+.lista-equipes {
+  display: none; max-width: 1200px; margin: 0 auto 20px;
+  background: #fff; border: 4px solid #000; border-radius: 18px;
+  padding: 20px; box-shadow: 5px 5px 0 #000;
+}
+.lista-equipes.visivel { display: block; }
+.lista-equipes h3 { font-size: 22px; margin-bottom: 15px; text-align: center; }
+
+.equipe-salva {
+  background: #f0f4ff; border: 3px solid #000; border-radius: 12px;
+  padding: 15px; margin-bottom: 15px; position: relative;
+}
+.equipe-salva-titulo {
+  font-size: 18px; font-weight: bold; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.equipe-salva-cartas {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.mini-carta {
+  width: 80px; text-align: center; background: #fff;
+  border: 2px solid #000; border-radius: 8px; overflow: hidden;
+}
+.mini-carta-img {
+  width: 100%; height: 60px; background: #7bc9ff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; border-bottom: 2px solid #000;
+}
+.mini-carta-img img { width: 100%; height: 100%; object-fit: cover; }
+.mini-carta-nome { font-size: 10px; font-weight: bold; padding: 2px; word-break: break-word; }
+
+.btn-excluir-equipe {
+  padding: 4px 10px; font-size: 12px; font-weight: bold;
+  border: 2px solid #000; border-radius: 6px; cursor: pointer;
+  background: #ff4444; color: #fff; box-shadow: 2px 2px 0 #000;
+  font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+}
+.btn-excluir-equipe:hover { background: #cc0000; }
+
+/* ===== BARRA DE ARMAZENAMENTO ===== */
+.barra-armazenamento {
+  max-width: 1200px; margin: 0 auto 15px;
+  background: #fff; border: 3px solid #000; border-radius: 12px;
+  padding: 12px 18px; box-shadow: 3px 3px 0 #000;
+  display: flex; align-items: center; gap: 15px; flex-wrap: wrap;
+}
+.barra-armazenamento-label {
+  font-weight: bold; font-size: 14px;
+}
+.barra-armazenamento-track {
+  flex: 1; min-width: 150px; height: 20px;
+  background: #e0e0e0; border: 2px solid #000; border-radius: 10px;
+  overflow: hidden; position: relative;
+}
+.barra-armazenamento-fill {
+  height: 100%; border-radius: 8px;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.barra-armazenamento-texto {
+  font-size: 13px; font-weight: bold;
+  min-width: 80px; text-align: right;
+}
+
+/* Responsivo */
+@media (max-width: 600px) {
+  .topo-banco { flex-direction: column; gap: 15px; }
+  .botoes-topo { flex-wrap: wrap; justify-content: center; }
+  .slots-equipe { flex-direction: column; align-items: center; }
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="topo-banco">
+  <div style="display:flex;align-items:center;gap:35px; flex-wrap: wrap;">
+    <div class="titulo-banco">Banco de Cartas</div>
+    <button class="btn-voltar" onclick="irParaCriador()">🎨 Criar Carta</button>
+    <span class="contador-cartas" id="contador">0 cartas</span>
+  </div>
+  <div class="botoes-topo">
+    <button class="btn-topo btn-equipe" id="btnEquipe" onclick="toggleModoEquipe()">⚔️ Escolher Equipe</button>
+    <button class="btn-topo btn-ver-equipes" id="btnVerEquipes" onclick="toggleVerEquipes()">🏆 Minhas Equipes</button>
+    <button class="btn-topo btn-importar" onclick="document.getElementById('inputImportar').click()">📥 Importar</button>
+    <button class="btn-topo btn-comprimir" onclick="comprimirTodasImagens()">🗜️ Comprimir Imagens</button>
+    <button class="btn-topo btn-limpar" onclick="limparTudo()">🗑️ Limpar</button>
+  </div>
+</div>
+
+<!-- BARRA DE ARMAZENAMENTO -->
+<div class="barra-armazenamento" id="barraArmazenamento">
+  <span class="barra-armazenamento-label">💾 Armazenamento:</span>
+  <div class="barra-armazenamento-track">
+    <div class="barra-armazenamento-fill" id="barraFill" style="width:0%; background:#44ff88;"></div>
+  </div>
+  <span class="barra-armazenamento-texto" id="barraTexto">0 / 5 MB</span>
+</div>
+
+<div class="msg-modo-equipe" id="msgModoEquipe">
+  🛡️ MODO ESCOLHER EQUIPE — Clique nas cartas para selecionar (mín. 1, máx. 3)
+</div>
+
+<!-- PAINEL DE EQUIPE -->
+<div class="painel-equipe" id="painelEquipe">
+  <h3>🛡️ Monte sua Equipe</h3>
+  <div class="slots-equipe" id="slotsEquipe">
+    <div class="slot" id="slot0" onclick="removerDaEquipe(0)">
+      <span class="slot-numero">1</span>
+      <span>Slot 1</span>
+      <span style="font-size:12px;opacity:0.7;">Vazio</span>
+    </div>
+    <div class="slot" id="slot1" onclick="removerDaEquipe(1)">
+      <span class="slot-numero">2</span>
+      <span>Slot 2</span>
+      <span style="font-size:12px;opacity:0.7;">Vazio</span>
+    </div>
+    <div class="slot" id="slot2" onclick="removerDaEquipe(2)">
+      <span class="slot-numero">3</span>
+      <span>Slot 3</span>
+      <span style="font-size:12px;opacity:0.7;">Vazio</span>
+    </div>
+  </div>
+  <div class="info-equipe" id="infoEquipe">Selecione de 1 a 3 cartas clicando nelas abaixo</div>
+  <div class="botoes-equipe">
+    <button class="btn-topo btn-salvar" onclick="salvarEquipe()">💾 Salvar Equipe</button>
+    <button class="btn-topo btn-limpar" onclick="limparEquipe()">❌ Limpar Seleção</button>
+  </div>
+</div>
+
+<!-- LISTA DE EQUIPES SALVAS -->
+<div class="lista-equipes" id="listaEquipes">
+  <h3>🏆 Equipes Salvas</h3>
+  <div id="containerEquipesSalvas">
+    <div class="vazio">
+      <div class="vazio-icone">🏆</div>
+      <div class="vazio-texto">Nenhuma equipe salva</div>
+      <div class="vazio-dica">Use "Escolher Equipe" para montar seu time!</div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="inputImportar" accept=".json" multiple onchange="importarCartas(this)">
+<input type="file" id="inputAlterarImagem" accept="image/*" onchange="processarNovaImagem(this)">
+
+<div class="grade-cartas" id="gradeCartas">
+  <div class="vazio" id="vazio">
+    <div class="vazio-icone">📭</div>
+    <div class="vazio-texto">Nenhuma carta arquivada</div>
+    <div class="vazio-dica">Use o botão "Importar" para carregar cartas .json</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="fecharModal(event)">
+  <div class="modal-conteudo" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-titulo" id="modalTitulo">Detalhes da Carta</div>
+      <button class="modal-fechar" onclick="fecharModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+function irParaCriador() {
+  window.location.href = 'Criação_das_Cartas.html';
+}
+
+let cartas = [];
+let modoEquipeAtivo = false;
+let equipeAtual = [null, null, null];
+let verEquipesAtivo = false;
+
+const LIMITE_MB = 5; // estimativa conservadora do localStorage
+
+// ===== UTILITÁRIOS =====
+function tamanhoLocalStorageMB() {
+  let total = 0;
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key)) {
+      total += localStorage[key].length * 2; // UTF-16 = 2 bytes por char
+    }
+  }
+  return total / (1024 * 1024);
+}
+
+function atualizarBarraArmazenamento() {
+  const mb = tamanhoLocalStorageMB();
+  const pct = Math.min((mb / LIMITE_MB) * 100, 100);
+  const fill = document.getElementById('barraFill');
+  const texto = document.getElementById('barraTexto');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 85 ? '#ff4444' : pct > 60 ? '#ffaa00' : '#44ff88';
+  texto.textContent = mb.toFixed(2) + ' / ' + LIMITE_MB + ' MB';
+}
+
+// ===== COMPRESSÃO DE IMAGEM =====
+function comprimirImagem(dataUrl, maxLargura, maxAltura, qualidade) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > maxLargura || h > maxAltura) {
+        const ratio = Math.min(maxLargura / w, maxAltura / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', qualidade));
+    };
+    img.src = dataUrl;
+  });
+}
+
+async function comprimirTodasImagens() {
+  if (cartas.length === 0) { alert('Nenhuma carta para comprimir!'); return; }
+  if (!confirm('Isso vai comprimir TODAS as imagens para economizar espaço.\nA qualidade será reduzida um pouco.\n\nContinuar?')) return;
+
+  let comprimidas = 0;
+  for (let i = 0; i < cartas.length; i++) {
+    const c = cartas[i];
+    if (c.imagem && c.imagem.startsWith('data:image')) {
+      const originalSize = c.imagem.length;
+      try {
+        c.imagem = await comprimirImagem(c.imagem, 400, 300, 0.6);
+        if (c.imagem.length < originalSize) comprimidas++;
+      } catch (e) { console.error('Erro ao comprimir imagem:', e); }
+    }
+  }
+  salvarStorage();
+  renderizar();
+  atualizarBarraArmazenamento();
+  alert(`✅ ${comprimidas} imagem(ns) comprimida(s)!\nEspaço economizado.`);
+}
+
+// ===== LOCALSTORAGE COM TRATAMENTO DE ERRO =====
+function lsSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    atualizarBarraArmazenamento();
+    return true;
+  } catch (e) {
+    console.error('Erro ao salvar no localStorage:', e);
+    atualizarBarraArmazenamento();
+    if (e.name === 'QuotaExceededError') {
+      alert('ERRO: O armazenamento local está cheio!\n\nDica: Use o botão "🗜️ Comprimir Imagens" para reduzir o tamanho das fotos, ou exclua cartas antigas.');
+    } else {
+      alert('ERRO ao salvar: ' + e.message);
+    }
+    return false;
+  }
+}
+
+function lsGet(key, defaultValue) {
+  try {
+    const salvo = localStorage.getItem(key);
+    return salvo ? JSON.parse(salvo) : defaultValue;
+  } catch (e) {
+    console.error('Erro ao ler do localStorage:', e);
+    return defaultValue;
+  }
+}
+
+function carregarStorage() {
+  cartas = lsGet('bancoCartas', []);
+  atualizarBarraArmazenamento();
+  renderizar();
+}
+
+function salvarStorage() {
+  const ok = lsSet('bancoCartas', cartas);
+  return ok;
+}
+
+function getEquipesSalvas() {
+  return lsGet('equipesSalvas_v2', []);
+}
+
+function salvarEquipesStorage(equipes) {
+  return lsSet('equipesSalvas_v2', equipes);
+}
+
+// ===== MODO ESCOLHER EQUIPE =====
+function toggleModoEquipe() {
+  modoEquipeAtivo = !modoEquipeAtivo;
+  const btn = document.getElementById('btnEquipe');
+  const painel = document.getElementById('painelEquipe');
+  const body = document.body;
+
+  if (verEquipesAtivo) {
+    verEquipesAtivo = false;
+    document.getElementById('listaEquipes').classList.remove('visivel');
+    document.getElementById('btnVerEquipes').classList.remove('ativo');
+    document.getElementById('btnVerEquipes').innerHTML = '🏆 Minhas Equipes';
+  }
+
+  if (modoEquipeAtivo) {
+    btn.classList.add('ativo'); btn.innerHTML = '🔙 Voltar ao Normal';
+    body.classList.add('modo-equipe'); body.classList.add('modo-equipe-ativo');
+    painel.classList.add('visivel');
+  } else {
+    btn.classList.remove('ativo'); btn.innerHTML = '⚔️ Escolher Equipe';
+    body.classList.remove('modo-equipe'); body.classList.remove('modo-equipe-ativo');
+    painel.classList.remove('visivel');
+    limparEquipe();
+  }
+  renderizar();
+}
+
+// ===== VER EQUIPES SALVAS =====
+function toggleVerEquipes() {
+  verEquipesAtivo = !verEquipesAtivo;
+  const btn = document.getElementById('btnVerEquipes');
+  const lista = document.getElementById('listaEquipes');
+
+  if (modoEquipeAtivo) {
+    modoEquipeAtivo = false;
+    document.getElementById('btnEquipe').classList.remove('ativo');
+    document.getElementById('btnEquipe').innerHTML = '⚔️ Escolher Equipe';
+    document.body.classList.remove('modo-equipe');
+    document.body.classList.remove('modo-equipe-ativo');
+    document.getElementById('painelEquipe').classList.remove('visivel');
+    limparEquipe();
+  }
+
+  if (verEquipesAtivo) {
+    btn.classList.add('ativo'); btn.innerHTML = '🔙 Voltar';
+    lista.classList.add('visivel');
+    renderizarEquipesSalvas();
+  } else {
+    btn.classList.remove('ativo'); btn.innerHTML = '🏆 Minhas Equipes';
+    lista.classList.remove('visivel');
+  }
+  renderizar();
+}
+
+function buscarImagemPorNome(nome) {
+  const c = cartas.find(x => x.nome === nome);
+  return c && c.imagem ? c.imagem : null;
+}
+
+function renderizarEquipesSalvas() {
+  const container = document.getElementById('containerEquipesSalvas');
+  const equipes = getEquipesSalvas();
+
+  if (equipes.length === 0) {
+    container.innerHTML = `
+      <div class="vazio">
+        <div class="vazio-icone">🏆</div>
+        <div class="vazio-texto">Nenhuma equipe salva</div>
+        <div class="vazio-dica">Use "Escolher Equipe" para montar seu time!</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = equipes.map((equipe, idx) => {
+    const cartasEquipe = equipe.cartas.map(c => {
+      // Busca a imagem atual do banco pelo nome (não salva imagem na equipe)
+      const imgAtual = buscarImagemPorNome(c.nome);
+      return `
+        <div class="mini-carta">
+          <div class="mini-carta-img">${imgAtual ? `<img src="${imgAtual}" alt="${c.nome}">` : '🎭'}</div>
+          <div class="mini-carta-nome">${c.nome}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="equipe-salva">
+        <div class="equipe-salva-titulo">
+          <span>🛡️ Equipe #${idx + 1} — ${equipe.data}</span>
+          <button class="btn-excluir-equipe" onclick="excluirEquipeSalva(${idx})">🗑️ Excluir</button>
+        </div>
+        <div class="equipe-salva-cartas">${cartasEquipe}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function excluirEquipeSalva(index) {
+  if (!confirm('Tem certeza que deseja excluir esta equipe?')) return;
+  const equipes = getEquipesSalvas();
+  equipes.splice(index, 1);
+  salvarEquipesStorage(equipes);
+  renderizarEquipesSalvas();
+  atualizarBarraArmazenamento();
+}
+
+// ===== SELECIONAR CARTA PARA EQUIPE =====
+function toggleSelecaoCarta(index) {
+  if (!modoEquipeAtivo) return;
+  const slotIndex = equipeAtual.indexOf(index);
+  if (slotIndex !== -1) { removerDaEquipe(slotIndex); return; }
+  const primeiroVazio = equipeAtual.indexOf(null);
+  if (primeiroVazio === -1) { alert('Equipe cheia! Máximo de 3 cartas.'); return; }
+  equipeAtual[primeiroVazio] = index;
+  atualizarSlots(); renderizar();
+}
+
+function removerDaEquipe(slotIndex) {
+  equipeAtual[slotIndex] = null;
+  equipeAtual = equipeAtual.filter(x => x !== null);
+  while (equipeAtual.length < 3) equipeAtual.push(null);
+  atualizarSlots(); renderizar();
+}
+
+function limparEquipe() {
+  equipeAtual = [null, null, null];
+  atualizarSlots(); renderizar();
+}
+
+function atualizarSlots() {
+  const selecionadas = equipeAtual.filter(x => x !== null).length;
+  document.getElementById('infoEquipe').textContent =
+    selecionadas === 0 ? 'Selecione de 1 a 3 cartas clicando nelas abaixo' :
+    selecionadas === 3 ? 'Equipe completa! (3/3)' :
+    `Selecionadas: ${selecionadas}/3 — clique em mais cartas ou nos slots para remover`;
+
+  for (let i = 0; i < 3; i++) {
+    const slot = document.getElementById('slot' + i);
+    const cartaIdx = equipeAtual[i];
+    if (cartaIdx !== null && cartas[cartaIdx]) {
+      const c = cartas[cartaIdx];
+      const rankStyle = c.rank === 'Z'
+        ? 'background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff); color: #fff; text-shadow: 1px 1px 0 #000;'
+        : '';
+      const rankClass = `rank-${c.rank.toLowerCase()}`;
+      slot.className = 'slot preenchido';
+      slot.innerHTML = `
+        <span class="slot-numero">${i+1}</span>
+        <div class="slot-img">${c.imagem ? `<img src="${c.imagem}" alt="${c.nome}">` : '🎭'}</div>
+        <div class="slot-info">
+          <div class="slot-nome">${c.nome}</div>
+          <span class="slot-rank ${rankClass}" style="${rankStyle}">${c.rank}</span>
+        </div>
+        <button class="btn-remover-slot" onclick="event.stopPropagation(); removerDaEquipe(${i})">❌ Remover</button>
+      `;
+    } else {
+      slot.className = 'slot';
+      slot.innerHTML = `
+        <span class="slot-numero">${i+1}</span>
+        <span>Slot ${i+1}</span>
+        <span style="font-size:12px;opacity:0.7;">Vazio</span>
+      `;
+    }
+  }
+}
+
+function salvarEquipe() {
+  const selecionadas = equipeAtual.filter(x => x !== null);
+  if (selecionadas.length === 0) { alert('Selecione pelo menos 1 carta!'); return; }
+
+  // Salva apenas dados leves (SEM imagem em base64!) — busca imagem do banco na hora de exibir
+  const cartasEquipe = selecionadas.map(idx => {
+    const c = cartas[idx];
+    return {
+      nome: c.nome,
+      tipo: c.tipo,
+      rank: c.rank,
+      hp: c.hp
+      // imagem NÃO é salva aqui — evita lotar o localStorage!
+    };
+  });
+
+  const equipe = {
+    cartas: cartasEquipe,
+    data: new Date().toLocaleString('pt-BR')
+  };
+
+  const equipes = getEquipesSalvas();
+  equipes.push(equipe);
+
+  if (salvarEquipesStorage(equipes)) {
+    alert(`✅ Equipe salva com sucesso!\n${selecionadas.length} carta(s) na equipe.`);
+    limparEquipe();
+  }
+}
+
+// ===== RENDERIZAR CARTAS =====
+function renderizar() {
+  const grade = document.getElementById('gradeCartas');
+  const contador = document.getElementById('contador');
+  contador.textContent = `${cartas.length} carta${cartas.length !== 1 ? 's' : ''}`;
+
+  if (cartas.length === 0) {
+    grade.innerHTML = `
+      <div class="vazio" id="vazio">
+        <div class="vazio-icone">📭</div>
+        <div class="vazio-texto">Nenhuma carta arquivada</div>
+        <div class="vazio-dica">Use o botão "Importar" para carregar cartas .json</div>
+      </div>`;
+    return;
+  }
+
+  grade.innerHTML = cartas.map((carta, index) => {
+    const rankClass = `rank-${carta.rank.toLowerCase()}`;
+    const raridadeClass = `raridade-${carta.rank.toLowerCase()}`;
+    const estaSelecionada = equipeAtual.includes(index);
+    const equipeCheia = equipeAtual.filter(x => x !== null).length >= 3;
+    const indisponivel = modoEquipeAtivo && !estaSelecionada && equipeCheia;
+
+    const ataquesPreview = carta.ataques?.slice(0, 2).map(a =>
+      `<span>${a.tipo === 'ataque' ? '⚔' : a.tipo === 'passiva' ? '🛡' : '✦'} ${a.texto.substring(0, 20)}${a.texto.length > 20 ? '...' : ''}</span>`
+    ).join('') || '<span>Sem ataques</span>';
+
+    const imagemHTML = carta.imagem ? `<img src="${carta.imagem}" alt="${carta.nome}">` : '🎭';
+
+    const botoesHTML = modoEquipeAtivo ? '' : `
+      <div class="card-botoes">
+        <button class="btn-card btn-ver" onclick="event.stopPropagation(); verCarta(${index})">👁 Ver</button>
+        <button class="btn-card btn-editar" onclick="event.stopPropagation(); editarCarta(${index})">✏️ Editar</button>
+        <button class="btn-card btn-exportar" onclick="event.stopPropagation(); exportarCarta(${index})">💾</button>
+        <button class="btn-card btn-excluir" onclick="event.stopPropagation(); excluirCarta(${index})">🗑️</button>
+      </div>
+      <div class="card-botoes" style="margin-top:8px;">
+        <button class="btn-card" style="background:#ffaa00;color:#000;" onclick="event.stopPropagation(); abrirTrocarImagem(${index})">🖼️ Trocar Imagem</button>
+      </div>
+    `;
+
+    return `
+      <div class="card-item ${raridadeClass} ${estaSelecionada ? 'selecionada' : ''} ${indisponivel ? 'indisponivel' : ''}"
+           onclick="${modoEquipeAtivo ? `toggleSelecaoCarta(${index})` : ''}">
+        <div class="card-imagem">${imagemHTML}</div>
+        <div class="card-conteudo">
+          <div class="card-nome">${carta.nome}</div>
+          <div class="card-info">
+            <span class="card-tipo">${carta.tipo}</span>
+            <span class="card-rank ${rankClass}">${carta.rank}</span>
+          </div>
+          <div class="card-hp">${carta.hp} HP</div>
+          <div class="card-ataques">${ataquesPreview}</div>
+          ${botoesHTML}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== IMPORTAR / EXPORTAR / EXCLUIR =====
+function importarCartas(input) {
+  const files = Array.from(input.files);
+  let carregadas = 0;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try { const carta = JSON.parse(e.target.result); if (carta.nome && carta.rank) { cartas.push(carta); carregadas++; } }
+      catch (err) { console.error('Erro:', file.name); }
+      if (carregadas === files.length || files.length === 1) { salvarStorage(); renderizar(); alert(`${carregadas} carta(s) importada(s)!`); }
+    };
+    reader.readAsText(file);
+  });
+  input.value = '';
+}
+
+function exportarCarta(index) {
+  const carta = cartas[index];
+  const blob = new Blob([JSON.stringify(carta, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `carta_${carta.nome.replace(/[^a-zA-Z0-9]/g, '_') || 'sem_nome'}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function excluirCarta(index) {
+  if (confirm(`Excluir "${cartas[index].nome}"?`)) {
+    cartas.splice(index, 1); salvarStorage(); renderizar();
+  }
+}
+
+function limparTudo() {
+  if (cartas.length === 0) { alert('O banco já está vazio!'); return; }
+  if (confirm(`Excluir TODAS as ${cartas.length} cartas?`)) {
+    cartas = []; localStorage.removeItem('bancoCartas'); renderizar();
+    atualizarBarraArmazenamento();
+  }
+}
+
+function editarCarta(index) {
+  window.location.href = `Criação_das_Cartas.html?editar=${index}`;
+}
+
+// ===== MODAL =====
+function verCarta(index) {
+  const carta = cartas[index];
+  const modal = document.getElementById('modal');
+  const body = document.getElementById('modalBody');
+  document.getElementById('modalTitulo').textContent = carta.nome;
+
+  const rankStyle = carta.rank === 'Z'
+    ? 'background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff); color: #fff; text-shadow: 1px 1px 0 #000;'
+    : '';
+  const rankClass = `rank-${carta.rank.toLowerCase()}`;
+  const imagemHTML = carta.imagem ? `<img src="${carta.imagem}" alt="${carta.nome}">` : '🎭';
+
+  const ataquesHTML = carta.ataques?.map(a => {
+    const cor = a.tipo === 'ataque' ? '#c0000f' : a.tipo === 'passiva' ? '#0f6e56' : '#5a1fc4';
+    const icone = a.tipo === 'ataque' ? '⚔' : a.tipo === 'passiva' ? '🛡' : '✦';
+    return `<div class="modal-ataque-item" style="color:${cor}">${icone} <strong>${a.tipo.toUpperCase()}:</strong> ${a.texto}</div>`;
+  }).join('') || '<div class="modal-ataque-item">Nenhum ataque registrado</div>';
+
+  body.innerHTML = `
+    <div class="modal-imagem">${imagemHTML}</div>
+    <div class="modal-info"><span class="modal-label">Tipo:</span> ${carta.tipo}</div>
+    <div class="modal-info"><span class="modal-label">HP:</span> ${carta.hp}</div>
+    <div class="modal-info"><span class="modal-label">Rank:</span>
+      <span class="${rankClass}" style="display:inline-block;width:32px;height:32px;border-radius:50%;border:3px solid #000;text-align:center;line-height:26px;font-weight:bold;${rankStyle}">${carta.rank}</span>
+    </div>
+    <div class="modal-ataques">
+      <div class="modal-ataques-titulo">Ataques / Habilidades</div>
+      ${ataquesHTML}
+    </div>
+    ${carta.historia && carta.historia !== '...' ? `<div class="modal-historia"><strong>História:</strong><br>${carta.historia}</div>` : ''}
+  `;
+  modal.classList.add('aberto');
+}
+
+function fecharModal(e) {
+  if (!e || e.target.id === 'modal') document.getElementById('modal').classList.remove('aberto');
+}
+
+// ===== TROCAR IMAGEM (com compressão automática) =====
+let modalIndexAtual = -1;
+function abrirTrocarImagem(index) {
+  modalIndexAtual = index;
+  document.getElementById('inputAlterarImagem').click();
+}
+async function processarNovaImagem(input) {
+  const file = input.files[0]; if (!file) return;
+  if (modalIndexAtual === -1 || modalIndexAtual >= cartas.length) return;
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    // Comprime automaticamente ao trocar imagem
+    const comprimida = await comprimirImagem(e.target.result, 400, 300, 0.7);
+    cartas[modalIndexAtual].imagem = comprimida;
+    salvarStorage(); renderizar(); alert('Imagem atualizada e comprimida!');
+  };
+  reader.readAsDataURL(file); input.value = '';
+}
+
+// Iniciar
+carregarStorage();
+</script>
+
+</body>
+</html>
