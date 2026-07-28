@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criador de Cartas Completo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+    }
+
+    body {
+      background: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .carta {
+      width: 550px;
+      height: 900px;
+      background: var(--bg-carta);
+      border: 5px solid var(--border-color);
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 10px 10px 0px var(--shadow-color);
+      padding: 5px;
+    }
+
+    .borda-raridade {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      pointer-events: none;
+      z-index: 50;
+      border: 5px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .borda-raridade.raridade-r { border-color: #7CFF6B; }
+    .borda-raridade.raridade-s { border-color: #00BFFF; }
+    .borda-raridade.raridade-e { border-color: #A020F0; }
+    .borda-raridade.raridade-m { border-color: #FF2222; }
+    .borda-raridade.raridade-l { border-color: #FFD700; }
+    .borda-raridade.raridade-z {
+      border: 5px solid transparent;
+      border-image: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff) 1;
+      border-radius: 24px;
+    }
+
+    .topo {
+      display: grid;
+      grid-template-columns: 90px 1fr 100px;
+      gap: 15px;
+      padding: 5px 8px;
+      align-items: center;
+    }
+
+    .tipoContainer {
+      position: relative;
+      width: 85px;
+      height: 85px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 4px solid var(--border-color);
+      border-radius: 50%;
+      background: var(--bg-carta);
+      box-shadow: 2px 2px 0 var(--border-color);
+      margin-left: 5px;
+    }
+
+    #iconeTipo {
+      font-size: 36px;
+    }
+
+    #tipoCarta {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .nome {
+      background: var(--bg-carta);
+      border: 4px solid var(--border-color);
+      border-radius: 15px;
+      padding: 6px 12px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: bold;
+      outline: none;
+      box-shadow: 2px 2px 0 var(--border-color);
+      color: var(--text-nome);
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+      line-height: 1.2;
+      max-height: 120px;
+      min-height: 40px;
+      overflow-y: auto;
+    }
+
+    .hp {
+      position: relative;
+      height: 85px;
+      border: 4px solid var(--border-color);
+      border-radius: 15px;
+      background: var(--bg-carta);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 2px 2px 0 var(--border-color);
+      overflow: hidden;
+    }
+
+    .coracao-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 110%;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='xMidYMid meet'><defs><radialGradient id='rb' cx='45%25' cy='40%25' r='65%25'><stop offset='0%25' stop-color='%23FF6B7A'/><stop offset='25%25' stop-color='%23FF4567'/><stop offset='55%25' stop-color='%23E6193C'/><stop offset='80%25' stop-color='%23B0001A'/><stop offset='100%25' stop-color='%23600010'/></radialGradient><filter id='g' x='-30%25' y='-30%25' width='160%25' height='160%25'><feGaussianBlur stdDeviation='3' result='blur'/><feMerge><feMergeNode in='blur'/><feMergeNode in='SourceGraphic'/></feMerge></filter><filter id='s' x='-15%25' y='-15%25' width='130%25' height='130%25'><feGaussianBlur stdDeviation='1.5'/></filter></defs><g filter='url(%23g)'><path d='M100 175 C100 175, 20 130, 20 75 C20 50, 40 32, 65 32 C82 32, 94 42, 100 58 C106 42, 118 32, 135 32 C160 32, 180 50, 180 75 C180 130, 100 175, 100 175Z' fill='url(%23rb)' stroke='%23B0001A' stroke-width='2.5'/></g><path d='M65 32 L100 58 L135 32' stroke='%23FFB3BA' stroke-width='2' fill='none' opacity='0.85'/><path d='M100 58 L100 175' stroke='%23FF1744' stroke-width='1' fill='none' opacity='0.3'/><path d='M20 75 L100 58 L180 75' stroke='%238A0015' stroke-width='1.2' fill='none' opacity='0.5'/><path d='M20 75 L100 115 L180 75' stroke='%238A0015' stroke-width='1.2' fill='none' opacity='0.5'/><path d='M100 115 L100 175' stroke='%238A0015' stroke-width='1.2' fill='none' opacity='0.5'/><path d='M20 75 L100 145 L180 75' stroke='%238A0015' stroke-width='1.2' fill='none' opacity='0.5'/><path d='M100 145 L100 175' stroke='%238A0015' stroke-width='1.2' fill='none' opacity='0.5'/><path d='M45 55 L100 58 L155 55' stroke='%238A0015' stroke-width='0.8' fill='none' opacity='0.4'/><polygon points='65,32 100,58 100,115 20,75' fill='%23FF8A9B' opacity='0.5'/><polygon points='135,32 100,58 100,115 180,75' fill='%23FF6B7A' opacity='0.45'/><polygon points='20,75 100,115 100,145 20,110' fill='%23FF4567' opacity='0.4'/><polygon points='180,75 100,115 100,145 180,110' fill='%23E6193C' opacity='0.4'/><polygon points='20,110 100,145 100,175 40,140' fill='%23C70021' opacity='0.45'/><polygon points='180,110 100,145 100,175 160,140' fill='%23B0001A' opacity='0.45'/><polygon points='45,55 65,32 100,58 100,85' fill='%23FFB3BA' opacity='0.35'/><polygon points='155,55 135,32 100,58 100,85' fill='%23FF8A9B' opacity='0.3'/><g filter='url(%23s)'><ellipse cx='62' cy='52' rx='14' ry='8' fill='%23FFFFFF' opacity='0.9' transform='rotate(-25 62 52)'/><ellipse cx='70' cy='59' rx='7' ry='4' fill='%23FFFFFF' opacity='0.95' transform='rotate(-25 70 59)'/><ellipse cx='76' cy='65' rx='3' ry='1.8' fill='%23FFFFFF' opacity='0.85' transform='rotate(-25 76 65)'/><ellipse cx='118' cy='72' rx='5' ry='3' fill='%23FFFFFF' opacity='0.6' transform='rotate(15 118 72)'/><circle cx='145' cy='48' r='3.5' fill='%23FFFFFF' opacity='0.75'/><circle cx='40' cy='82' r='2.5' fill='%23FFFFFF' opacity='0.8'/><circle cx='135' cy='88' r='1.8' fill='%23FFFFFF' opacity='0.55'/></g></svg>");
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 1;
+    }
+
+    .hpValor {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      width: 100%;
+      padding: 0 5px;
+      text-shadow: 2px 2px 0px var(--border-color);
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+    }
+
+    .arte {
+      margin: 5px;
+      height: 350px;
+      border: 5px solid var(--border-color);
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      background: var(--arte-bg);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .arte-wrapper {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: visible;
+    }
+
+    .arte-wrapper img {
+      max-width: none;
+      max-height: none;
+      pointer-events: none;
+      transition: none;
+      flex-shrink: 0;
+    }
+
+    .arte.movendo img {
+      cursor: grab;
+    }
+
+    .arte.movendo:active img {
+      cursor: grabbing;
+    }
+
+    .arte-controles {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+      background: var(--bg-menu);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 3px solid #000;
+      box-shadow: 2px 2px 0 var(--border-color);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .arte-controles.visivel {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .arte-controles button {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-carta);
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+    }
+
+    .arte-controles button:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    .arte-controles button:active {
+      transform: scale(0.9);
+    }
+
+    .arte-hint {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      z-index: 10;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .arte-hint.visivel {
+      opacity: 1;
+    }
+
+    .arte-reset {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: 2px solid var(--border-color);
+      border-radius: 50%;
+      background: var(--bg-carta);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      box-shadow: 1px 1px 0 var(--border-color);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .arte-reset.visivel {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .arte-reset:hover {
+      background: #ff4444;
+      color: #fff;
+    }
+
+    .drop {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--drop-text);
+      background: var(--drop-bg);
+      text-align: center;
+      font-weight: bold;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .ataques-wrapper {
+      margin: 5px;
+      border: 4px solid var(--border-color);
+      border-radius: 18px;
+      overflow: visible;
+      background: var(--bg-carta);
+      position: relative;
+    }
+
+    .ataques-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      padding: 5px 10px;
+      border-bottom: 3px solid var(--border-color);
+      background: var(--bg-toolbar);
+      border-radius: 14px 14px 0 0;
+    }
+
+    .btn-add {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border-color);
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--bg-carta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: all .15s;
+      flex-shrink: 0;
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+
+    .btn-add:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    .tipo-menu {
+      display: none;
+      position: absolute;
+      top: 46px;
+      left: 10px;
+      z-index: 999;
+      background: var(--bg-menu);
+      border: 3px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 var(--border-color);
+      min-width: 170px;
+    }
+
+    .tipo-menu.aberto {
+      display: block;
+    }
+
+    .tipo-menu button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 16px;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--bg-menu);
+      border: none;
+      border-bottom: 2px solid #eee;
+      text-align: left;
+      transition: background .1s;
+    }
+
+    .tipo-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .tipo-menu button .icone-menu {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .tipo-menu button .icone-menu svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .tipo-menu button.opc-ataque .icone-menu {
+      background: #ffe5e5;
+      border-color: #e63946;
+      color: #e63946;
+    }
+
+    .tipo-menu button.opc-passiva .icone-menu {
+      background: #e0f5f3;
+      border-color: #2a9d8f;
+      color: #2a9d8f;
+    }
+
+    .tipo-menu button.opc-habilidade .icone-menu {
+      background: #f0e6ff;
+      border-color: #7b2fff;
+      color: #7b2fff;
+    }
+
+    .tipo-menu button.opc-ataque:hover {
+      background: rgba(255,200,200,0.3);
+    }
+
+    .tipo-menu button.opc-passiva:hover {
+      background: rgba(200,255,240,0.3);
+    }
+
+    .tipo-menu button.opc-habilidade:hover {
+      background: rgba(230,200,255,0.3);
+    }
+
+    .ataques {
+      padding: 6px 12px;
+      outline: none;
+      background: var(--bg-carta);
+      min-height: 165px;
+      font-size: 20px;
+      line-height: 1.6;
+      word-break: break-word;
+      border-radius: 0 0 14px 14px;
+      color: var(--text-ataques);
+    }
+
+    .linha-entrada {
+      display: flex;
+      align-items: center;
+      margin: 2px 0;
+    }
+
+    .linha-label {
+      font-weight: bold;
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+      margin-right: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .linha-label .icon-ataque::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='7' y='0' width='2' height='2' fill='%23e63946'/%3E%3Crect x='6' y='1' width='4' height='2' fill='%23e63946'/%3E%3Crect x='5' y='2' width='6' height='2' fill='%23e63946'/%3E%3Crect x='6' y='4' width='4' height='2' fill='%23c0000f'/%3E%3Crect x='7' y='6' width='2' height='2' fill='%23c0000f'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%238a0015'/%3E%3Crect x='6' y='10' width='4' height='2' fill='%238a0015'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%238a0015'/%3E%3Crect x='4' y='14' width='8' height='2' fill='%235a000e'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      vertical-align: middle;
+    }
+    .linha-label .icon-passiva::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='4' width='12' height='10' fill='%232a9d8f' rx='1'/%3E%3Crect x='3' y='5' width='10' height='8' fill='%234ecdc4' rx='1'/%3E%3Crect x='5' y='2' width='6' height='4' fill='%232a9d8f'/%3E%3Crect x='6' y='0' width='4' height='3' fill='%231a7a6d'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23fff' opacity='0.6'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      vertical-align: middle;
+    }
+    .linha-label .icon-habilidade::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='7' y='0' width='2' height='4' fill='%237b2fff'/%3E%3Crect x='5' y='2' width='6' height='2' fill='%237b2fff'/%3E%3Crect x='3' y='4' width='10' height='2' fill='%235a1fc4'/%3E%3Crect x='5' y='6' width='6' height='2' fill='%237b2fff'/%3E%3Crect x='7' y='8' width='2' height='4' fill='%237b2fff'/%3E%3Crect x='5' y='10' width='6' height='2' fill='%235a1fc4'/%3E%3Crect x='3' y='12' width='10' height='2' fill='%233d1580'/%3E%3Crect x='1' y='14' width='14' height='2' fill='%232a0f5c'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      vertical-align: middle;
+    }
+
+    .linha-campo {
+      outline: none;
+      flex: 1;
+      color: var(--text-ataques);
+      font-weight: normal;
+      font-size: 20px;
+      min-width: 10px;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+    }
+
+    .historia {
+      margin: 5px 120px 5px 5px;
+      padding: 10px;
+      border: 4px solid var(--border-color);
+      border-radius: 18px;
+      outline: none;
+      background: var(--bg-historia);
+      min-height: 90px;
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text-historia);
+    }
+
+    .rank-wrapper {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 100;
+    }
+
+    .rank {
+      width: 100px;
+      height: 100px;
+      background: var(--rank-bg);
+      border: 5px solid #000;
+      border-radius: 50%;
+      font-size: 46px;
+      font-weight: bold;
+      outline: none;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 2px 2px 0 var(--border-color);
+      cursor: pointer;
+      color: var(--text-color);
+      user-select: none;
+      transition: transform 0.1s;
+    }
+
+    .rank:active {
+      transform: scale(0.95);
+    }
+
+    .rank-menu {
+      display: none;
+      position: absolute;
+      bottom: 110px;
+      right: 0;
+      z-index: 999;
+      background: var(--bg-menu);
+      border: 3px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 var(--border-color);
+      min-width: 200px;
+    }
+
+    .rank-menu.aberto {
+      display: block;
+    }
+
+    .rank-menu button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 14px;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--bg-menu);
+      border: none;
+      border-bottom: 2px solid #eee;
+      text-align: left;
+      transition: background .1s;
+    }
+
+    .rank-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .rank-menu button:hover {
+      background: rgba(128,128,128,0.15);
+    }
+
+    .rank-letra {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      border: 2px solid #000;
+      flex-shrink: 0;
+    }
+
+    .rank-r .rank-letra { background: #e8ffe5; color: #7CFF6B; border-color: #7CFF6B; }
+    .rank-s .rank-letra { background: #e0f7ff; color: #00BFFF; border-color: #00BFFF; }
+    .rank-e .rank-letra { background: #f0e6ff; color: #A020F0; border-color: #A020F0; }
+    .rank-m .rank-letra { background: #ffe5e5; color: #FF2222; border-color: #FF2222; }
+    .rank-l .rank-letra { background: #fffbe5; color: #FFD700; border-color: #FFD700; }
+    .rank-z .rank-letra {
+      background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+      color: #fff;
+      border-color: #000;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .rank-nome {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .texto-arcoiris {
+      background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      display: inline-block;
+    }
+
+    /* ===== BOTOES LATERAIS ESTILIZADOS ===== */
+    .btn-lateral {
+      padding: 14px 28px;
+      font-size: 20px;
+      font-weight: bold;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+      border: 4px solid var(--border-color);
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--border-color);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .btn-lateral:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 7px 7px 0 var(--border-color);
+    }
+
+    .btn-lateral:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border-color);
+    }
+
+    #btnReiniciar {
+      background: #ff4444;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    #btnReiniciar:hover {
+      background: #cc0000;
+    }
+
+    #btnArquivar {
+      background: #44ff88;
+      color: #000;
+    }
+
+    #btnArquivar:hover {
+      background: #00cc44;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    #btnAtualizar {
+      background: #ffaa00;
+      color: #000;
+      display: none;
+    }
+
+    #btnAtualizar:hover {
+      background: #ff8800;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    #btnCancelarEdicao {
+      background: #555;
+      color: #fff;
+      display: none;
+    }
+
+    #btnCancelarEdicao:hover {
+      background: #666;
+    }
+
+    /* ===== BOTAO FEITAS (lateral direita, fora da carta) ===== */
+    .btn-feitas {
+      padding: 14px 28px;
+      font-size: 20px;
+      font-weight: bold;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+      border: 4px solid var(--border-color);
+      border-radius: 16px;
+      cursor: pointer;
+      background: #ffaa00;
+      color: #000;
+      box-shadow: 4px 4px 0 var(--border-color);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-feitas::before {
+      content: "";
+      font-size: 22px;
+    }
+
+    .btn-feitas:hover {
+      background: #ff8800;
+      transform: translate(-3px, -3px);
+      box-shadow: 7px 7px 0 var(--border-color);
+    }
+
+    .btn-feitas:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border-color);
+    }
+
+    /* ===== LAYOUT LATERAL ===== */
+    .lateral-direita {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-left: 30px;
+    }
+
+    .lateral-esquerda {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-right: 30px;
+    }
+
+    .container-principal {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modo-edicao {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffaa00;
+      color: #000;
+      padding: 5px 15px;
+      border: 3px solid #000;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 14px;
+      z-index: 60;
+      display: none;
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+
+    .modo-edicao.ativo {
+      display: block;
+    }
+  
+    /* ===== FUNDO ANIMADO COM CARTAS DO BANCO ===== */
+    .fundo-cartas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--bg-fundo);
+      pointer-events: none;
+    }
+
+    .fundo-cartas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--bg-fundo-before);
+      opacity: 0.95;
+    }
+
+    .fila-cartas {
+      position: absolute;
+      display: flex;
+      gap: 15px;
+      padding: 10px 20px;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .fila-cartas.fila-1 { top: 1%; animation: scrollEsquerda 40s linear infinite; }
+    .fila-cartas.fila-2 { top: 26%; animation: scrollDireita 50s linear infinite; }
+    .fila-cartas.fila-3 { top: 51%; animation: scrollEsquerda 45s linear infinite; }
+    .fila-cartas.fila-4 { top: 76%; animation: scrollDireita 35s linear infinite; }
+
+    @keyframes scrollEsquerda {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes scrollDireita {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    .mini-carta {
+      width: 140px;
+      height: 190px;
+      background: var(--mini-carta-bg);
+      border: 3px solid var(--border-color);
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 5px 5px 0 var(--shadow-color);
+      opacity: 1;
+      transition: var(--transition-theme);
+    }
+
+    .mini-carta-img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border-bottom: 2px solid var(--border-color);
+      background: var(--arte-bg);
+    }
+
+    .mini-carta-info {
+      padding: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .mini-carta-nome {
+      font-size: 13px;
+      margin-bottom: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-color);
+    }
+
+    .mini-carta-tipo {
+      font-size: 10px;
+      color: var(--text-ataques);
+      opacity: 0.8;
+    }
+
+    .mini-carta-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 0 auto;
+    }
+
+    .mini-carta-vazio {
+      width: 140px;
+      height: 190px;
+      background: var(--mini-carta-vazio-bg);
+      border: 3px dashed var(--mini-carta-vazio-border);
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      opacity: 0.4;
+    }
+
+    @media (max-width: 900px) {
+      .fila-cartas.fila-3, .fila-cartas.fila-4 { display: none; }
+    }
+
+    @media (max-height: 800px) {
+      .fila-cartas.fila-4 { display: none; }
+    }
+
+    /* ===== AJUSTES BODY E CONTAINER ===== */
+    body {
+      background: var(--bg-body);
+      transition: var(--transition-theme);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .container-principal {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .carta {
+      width: 550px;
+      height: 900px;
+      background: var(--bg-carta);
+      border: 5px solid var(--border-color);
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 10px 10px 0px var(--shadow-color);
+      padding: 5px;
+      z-index: 20;
+    }
+
+    /* ===== SISTEMA DE TOOLTIPS DINÂMICO ===== */
+    .tooltip-explica {
+      position: fixed;
+      background: var(--tooltip-bg);
+      color: var(--text-color);
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: bold;
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 6px 6px 0 var(--border-color);
+      border: 4px solid var(--border-color);
+      max-width: 280px;
+      min-width: 200px;
+      white-space: normal;
+      text-align: left;
+      line-height: 1.5;
+      transform: scale(0.95);
+    }
+
+    .tooltip-explica.mostrar {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .tooltip-explica .tooltip-titulo {
+      display: block;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 3px solid var(--border-color);
+    }
+
+    .tooltip-explica .tooltip-texto {
+      display: block;
+      font-size: 14px;
+      font-weight: normal;
+      color: var(--tooltip-text);
+    }
+
+    .tooltip-explica .tooltip-dica {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      font-style: italic;
+      color: #999;
+      border-top: 2px dashed rgba(128,128,128,0.3);
+      padding-top: 6px;
+    }
+
+    /* Cores por categoria */
+    .tooltip-explica.tipo-info .tooltip-titulo { color: #00BFFF; }
+    .tooltip-explica.nome-info .tooltip-titulo { color: #FF6B6B; }
+    .tooltip-explica.hp-info .tooltip-titulo { color: #e63946; }
+    .tooltip-explica.arte-info .tooltip-titulo { color: #7bc9ff; }
+    .tooltip-explica.ataques-info .tooltip-titulo { color: #c0000f; }
+    .tooltip-explica.historia-info .tooltip-titulo { color: #2a9d8f; }
+    .tooltip-explica.rank-info .tooltip-titulo { color: #FFD700; }
+    .tooltip-explica.botoes-info .tooltip-titulo { color: #44ff88; }
+    .tooltip-explica.default-info .tooltip-titulo { color: #333; }
+
+    /* Indicador visual de qual área está sendo explicada */
+    .area-highlight {
+      outline: 3px dashed var(--border-color);
+      outline-offset: 4px;
+      transition: outline 0.2s ease;
+    }
+
+
+    /* ===== EFEITO 3D - VIRAR CARTA ===== */
+    .container-principal {
+      perspective: 1200px;
+    }
+
+    .carta {
+      transform-style: preserve-3d;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: transform;
+    }
+
+    .carta.virar-esquerda {
+      transform: rotateY(-18deg) rotateX(2deg);
+    }
+
+    .carta.virar-direita {
+      transform: rotateY(18deg) rotateX(2deg);
+    }
+
+    .carta.virar-cima {
+      transform: rotateX(-12deg) rotateY(2deg);
+    }
+
+    .carta.virar-baixo {
+      transform: rotateX(12deg) rotateY(2deg);
+    }
+
+    .carta.virar-canto-superior-esquerdo {
+      transform: rotateY(-12deg) rotateX(-8deg);
+    }
+
+    .carta.virar-canto-superior-direito {
+      transform: rotateY(12deg) rotateX(-8deg);
+    }
+
+    .carta.virar-canto-inferior-esquerdo {
+      transform: rotateY(-12deg) rotateX(8deg);
+    }
+
+    .carta.virar-canto-inferior-direito {
+      transform: rotateY(12deg) rotateX(8deg);
+    }
+
+    /* Efeito de brilho/reflexo quando vira */
+    .carta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 40%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0) 60%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      transform: translateX(-100%) translateY(-100%);
+    }
+
+    .carta.virar-esquerda::after,
+    .carta.virar-canto-superior-esquerdo::after,
+    .carta.virar-canto-inferior-esquerdo::after {
+      opacity: 1;
+      transform: translateX(30%) translateY(10%);
+    }
+
+    .carta.virar-direita::after,
+    .carta.virar-canto-superior-direito::after,
+    .carta.virar-canto-inferior-direito::after {
+      opacity: 1;
+      transform: translateX(-30%) translateY(10%);
+    }
+
+    .carta.virar-cima::after {
+      opacity: 1;
+      transform: translateX(0%) translateY(40%);
+    }
+
+    .carta.virar-baixo::after {
+      opacity: 1;
+      transform: translateX(0%) translateY(-40%);
+    }
+
+    /* Sombra dinâmica que se move com a rotação */
+    .carta {
+      box-shadow: 10px 10px 0px var(--shadow-color);
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  box-shadow 0.4s ease;
+    }
+
+    .carta.virar-esquerda {
+      box-shadow: -15px 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .carta.virar-direita {
+      box-shadow: 15px 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .carta.virar-cima {
+      box-shadow: 0px -15px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .carta.virar-baixo {
+      box-shadow: 0px 15px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .carta.virar-canto-superior-esquerdo {
+      box-shadow: -12px -12px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .carta.virar-canto-superior-direito {
+      box-shadow: 12px -12px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .carta.virar-canto-inferior-esquerdo {
+      box-shadow: -12px 12px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .carta.virar-canto-inferior-direito {
+      box-shadow: 12px 12px 25px rgba(0, 0, 0, 0.4);
+    }
+
+
+
+    /* ===== ANIMAÇÕES DE HOVER NAS ÁREAS ===== */
+
+    /* Tipo - pulsação e rotação */
+    .tipoContainer {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+    .tipoContainer:hover {
+      transform: scale(1.15) rotate(8deg);
+      box-shadow: 4px 4px 0 var(--border-color), 0 0 20px rgba(0, 191, 255, 0.4);
+    }
+    .tipoContainer:hover #iconeTipo {
+      animation: bounceTipo 0.6s ease infinite alternate;
+    }
+    @keyframes bounceTipo {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.3); }
+    }
+
+    /* Nome - efeito de máquina de escrever com cursor piscando */
+    .nome {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .nome:hover {
+      box-shadow: 3px 3px 0 var(--border-color), 0 0 20px rgba(255, 170, 0, 0.4);
+      transform: translateY(-3px) scale(1.02);
+      border-color: #ffaa00;
+    }
+    .nome:hover::after {
+      content: "▋";
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ffaa00;
+      font-size: 24px;
+      font-weight: bold;
+      animation: blinkCursor 0.8s step-end infinite;
+      pointer-events: none;
+      text-shadow: 0 0 5px #ffaa00;
+    }
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .nome:hover {
+      animation: typewriterBorder 1s ease forwards;
+    }
+    @keyframes typewriterBorder {
+      0% { border-color: var(--border-color); }
+      50% { border-color: #ffaa00; }
+      100% { border-color: var(--border-color); }
+    }
+    .nome:hover::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 170, 0, 0.15), transparent);
+      animation: scanLine 1.2s ease-in-out infinite;
+      pointer-events: none;
+      border-radius: 15px;
+    }
+    @keyframes scanLine {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    /* HP - batimento cardíaco */
+    .hp {
+      transition: transform 0.3s ease;
+    }
+    .hp:hover {
+      transform: scale(1.08);
+    }
+    .hp:hover .coracao-bg {
+      animation: heartbeat 0.8s ease infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.12); }
+      50% { transform: scale(1.05); }
+      75% { transform: scale(1.12); }
+    }
+    .hp:hover .hpValor {
+      animation: glowHP 0.8s ease infinite alternate;
+    }
+    @keyframes glowHP {
+      0% { text-shadow: 2px 2px 0px var(--border-color); }
+      100% { text-shadow: 2px 2px 0px #000, 0 0 10px #ff4444, 0 0 20px #ff4444; }
+    }
+
+    /* Arte - flutuação e brilho */
+    .arte {
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .arte:hover {
+      box-shadow: 0 0 30px rgba(123, 201, 255, 0.5), inset 0 0 20px rgba(123, 201, 255, 0.1);
+      transform: translateY(-3px);
+    }
+    .arte:hover .arte-wrapper img {
+      animation: floatImage 2s ease-in-out infinite;
+    }
+    @keyframes floatImage {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .arte:hover .drop {
+      animation: pulseText 1s ease infinite;
+    }
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    /* Ataques - deslize colorido */
+    .ataques-wrapper {
+      transition: all 0.3s ease;
+    }
+    .ataques-wrapper:hover {
+      transform: translateX(5px);
+      box-shadow: 6px 6px 0 var(--border-color), 0 0 15px rgba(192, 0, 15, 0.2);
+    }
+    .ataques-wrapper:hover .ataques-toolbar {
+      background: linear-gradient(90deg, #f5f5f5, #ffe5e5, #f5f5f5);
+      background-size: 200% 100%;
+      animation: slideColor 2s ease infinite;
+    }
+    @keyframes slideColor {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .btn-add {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-add:hover {
+      transform: rotate(90deg) scale(1.2);
+      background: #c0000f;
+      color: #fff;
+    }
+
+    /* Linhas de ataque - hover individual */
+    .linha-entrada {
+      transition: all 0.2s ease;
+      border-radius: 6px;
+      padding: 2px 4px;
+      margin: 2px -4px;
+    }
+    .linha-entrada:hover {
+      background: rgba(128,128,128,0.08);
+      transform: translateX(8px);
+    }
+    .linha-entrada:hover .linha-label {
+      animation: wiggle 0.5s ease;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+
+    /* História - efeito de pergaminho */
+    .historia {
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .historia:hover {
+      box-shadow: 4px 4px 0 var(--border-color), 0 0 20px rgba(42, 157, 143, 0.3);
+      transform: translateY(-2px) scale(1.01);
+    }
+    .historia:hover::before {
+      content: "📖";
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      font-size: 24px;
+      opacity: 0.3;
+      animation: floatBook 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes floatBook {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(5deg); }
+    }
+
+    /* Rank - brilho e rotação */
+    .rank-wrapper:hover .rank {
+      animation: spinRank 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 3px 3px 0 var(--border-color), 0 0 25px rgba(255, 215, 0, 0.5);
+    }
+    @keyframes spinRank {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.15); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .rank-wrapper:hover .rank-menu {
+      animation: popMenu 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popMenu {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Botões laterais - efeito extra */
+    .btn-lateral, .btn-feitas {
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-lateral:hover, .btn-feitas:hover {
+      transform: translate(-5px, -5px) scale(1.05);
+      box-shadow: 10px 10px 0 #000;
+    }
+    .btn-lateral:hover::after {
+      content: "✨";
+      position: absolute;
+      right: -15px;
+      top: -10px;
+      font-size: 20px;
+      animation: sparkle 0.8s ease infinite;
+    }
+    @keyframes sparkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    /* Borda de raridade - brilho pulsante no hover */
+    .carta:hover .borda-raridade {
+      animation: glowBorder 2s ease infinite;
+    }
+    @keyframes glowBorder {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Tooltip mais animado */
+    .tooltip-explica {
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tooltip-explica.mostrar {
+      animation: tooltipPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes tooltipPop {
+      0% { transform: scale(0.8) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Efeito de partículas no hover da carta */
+    .carta {
+      position: relative;
+    }
+    .carta::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 30px;
+      background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+        rgba(255,255,255,0.1) 0%, transparent 60%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 0;
+    }
+    .carta:hover::before {
+      opacity: 1;
+    }
+
+    /* Animação de entrada suave para elementos da carta */
+    .topo, .arte, .ataques-wrapper, .historia, .rank-wrapper {
+      animation: fadeInUp 0.6s ease backwards;
+    }
+    .topo { animation-delay: 0.1s; }
+    .arte { animation-delay: 0.2s; }
+    .ataques-wrapper { animation-delay: 0.3s; }
+    .historia { animation-delay: 0.4s; }
+    .rank-wrapper { animation-delay: 0.5s; }
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+
+
+    /* ===== CSS VARIABLES - TEMA CLARO/ESCURO ===== */
+    :root {
+      --bg-body: #f0f0f5;
+      --bg-carta: #fff;
+      --bg-fundo: #f0f0f5;
+      --bg-fundo-before: radial-gradient(ellipse at center, #ffffff 0%, #e8e8f0 50%, #d0d0e0 100%);
+      --bg-toolbar: #f5f5f5;
+      --bg-historia: #fff;
+      --bg-input: #fff;
+      --bg-menu: #fff;
+      --bg-overlay: rgba(0,0,0,0.3);
+      --text-color: #000;
+      --text-nome: #000;
+      --text-historia: #000;
+      --text-ataques: #222;
+      --text-hint: #fff;
+      --border-color: #000;
+      --shadow-color: rgba(0, 0, 0, 0.3);
+      --drop-bg: rgba(255, 255, 255, 0.6);
+      --drop-text: #000;
+      --arte-bg: #7bc9ff;
+      --tooltip-bg: #fff;
+      --tooltip-text: #333;
+      --rank-bg: #ffffff;
+      --mini-carta-bg: #fff;
+      --mini-carta-vazio-bg: rgba(255,255,255,0.3);
+      --mini-carta-vazio-border: rgba(0,0,0,0.2);
+      --transition-theme: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    body[data-theme="dark"] {
+      --bg-body: #000000;
+      --bg-carta: #111111;
+      --bg-fundo: #000000;
+      --bg-fundo-before: radial-gradient(ellipse at center, #0a0a0a 0%, #050505 50%, #000000 100%);
+      --bg-toolbar: #1a1a1a;
+      --bg-historia: #111111;
+      --bg-input: #1a1a1a;
+      --bg-menu: #1a1a1a;
+      --bg-overlay: rgba(0,0,0,0.8);
+      --text-color: #e0e0e0;
+      --text-nome: #e0e0e0;
+      --text-historia: #e0e0e0;
+      --text-ataques: #d0d0d0;
+      --text-hint: #fff;
+      --border-color: #333333;
+      --shadow-color: rgba(0, 0, 0, 0.8);
+      --drop-bg: rgba(0, 0, 0, 0.5);
+      --drop-text: #e0e0e0;
+      --arte-bg: #1a1a2e;
+      --tooltip-bg: #1a1a1a;
+      --tooltip-text: #e0e0e0;
+      --rank-bg: #111111;
+      --mini-carta-bg: #111111;
+      --mini-carta-vazio-bg: rgba(255,255,255,0.03);
+      --mini-carta-vazio-border: rgba(255,255,255,0.08);
+    }
+
+    /* ===== BOTAO DE CONFIGURACOES ===== */
+    .btn-config {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 9999;
+      width: 60px;
+      height: 60px;
+      border: 4px solid var(--border-color);
+      border-radius: 50%;
+      background: var(--bg-carta);
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--border-color);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: var(--text-color);
+    }
+    .btn-config:hover {
+      transform: scale(1.15) rotate(90deg);
+      box-shadow: 6px 6px 0 var(--border-color), 0 0 20px rgba(0, 191, 255, 0.4);
+      background: #44aaff;
+      color: #fff;
+    }
+    .btn-config:active {
+      transform: scale(0.95) rotate(90deg);
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+    .btn-config.girando {
+      animation: girarEngrenagem 2s linear infinite;
+    }
+    @keyframes girarEngrenagem {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* ===== MENU DE CONFIGURACOES ===== */
+    .menu-config {
+      position: fixed;
+      bottom: 90px;
+      left: 20px;
+      z-index: 9998;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px) scale(0.9);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .menu-config.aberto {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .menu-config .btn-toggle {
+      transform: translateX(-20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .menu-config.aberto .btn-toggle {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .menu-config.aberto .btn-toggle:nth-child(1) { transition-delay: 0.05s; }
+    .menu-config.aberto .btn-toggle:nth-child(2) { transition-delay: 0.1s; }
+    .menu-config.aberto .btn-toggle:nth-child(3) { transition-delay: 0.15s; }
+    .menu-config.aberto .btn-toggle:nth-child(4) { transition-delay: 0.2s; }
+
+    /* Overlay escuro quando menu aberto */
+    .overlay-config {
+      position: fixed;
+      inset: 0;
+      z-index: 9997;
+      background: var(--bg-overlay);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .overlay-config.ativo {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ===== PAINEL DE CONTROLES (toggle buttons) ===== */
+    .btn-toggle {
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      font-family: 'Comic Neue', 'Comic Sans MS', sans-serif;
+      border: 4px solid var(--border-color);
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--border-color);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      background: var(--bg-carta);
+      color: var(--text-color);
+    }
+    .btn-toggle:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--border-color);
+    }
+    .btn-toggle:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border-color);
+    }
+    .btn-toggle.ativo {
+      background: #44aaff;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+    .btn-toggle.inativo {
+      background: #555;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000;
+    }
+    .btn-toggle .indicador {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--border-color);
+      box-shadow: inset 0 0 3px rgba(0,0,0,0.3);
+      flex-shrink: 0;
+    }
+    .btn-toggle.ativo .indicador {
+      background: #00ff44;
+      box-shadow: 0 0 8px #00ff44, inset 0 0 3px rgba(0,0,0,0.3);
+    }
+    .btn-toggle.inativo .indicador {
+      background: #ff4444;
+      box-shadow: 0 0 8px #ff4444, inset 0 0 3px rgba(0,0,0,0.3);
+    }
+
+    /* ===== ANIMAÇÕES DESATIVADAS ===== */
+    body.animacoes-desativadas .tipoContainer:hover,
+    body.animacoes-desativadas .nome:hover,
+    body.animacoes-desativadas .hp:hover,
+    body.animacoes-desativadas .arte:hover,
+    body.animacoes-desativadas .ataques-wrapper:hover,
+    body.animacoes-desativadas .linha-entrada:hover,
+    body.animacoes-desativadas .historia:hover,
+    body.animacoes-desativadas .rank-wrapper:hover .rank,
+    body.animacoes-desativadas .btn-lateral:hover,
+    body.animacoes-desativadas .btn-feitas:hover,
+    body.animacoes-desativadas .carta:hover .borda-raridade,
+    body.animacoes-desativadas .tooltip-explica.mostrar,
+    body.animacoes-desativadas .topo,
+    body.animacoes-desativadas .arte,
+    body.animacoes-desativadas .ataques-wrapper,
+    body.animacoes-desativadas .historia,
+    body.animacoes-desativadas .rank-wrapper {
+      animation: none !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    body.animacoes-desativadas .tipoContainer:hover {
+      transform: scale(1.15) rotate(8deg) !important;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease !important;
+    }
+    body.animacoes-desativadas .nome:hover::after,
+    body.animacoes-desativadas .nome:hover::before,
+    body.animacoes-desativadas .hp:hover .coracao-bg,
+    body.animacoes-desativadas .hp:hover .hpValor,
+    body.animacoes-desativadas .arte:hover .arte-wrapper img,
+    body.animacoes-desativadas .arte:hover .drop,
+    body.animacoes-desativadas .ataques-wrapper:hover .ataques-toolbar,
+    body.animacoes-desativadas .linha-entrada:hover .linha-label,
+    body.animacoes-desativadas .historia:hover::before,
+    body.animacoes-desativadas .rank-wrapper:hover .rank-menu,
+    body.animacoes-desativadas .btn-lateral:hover::after {
+      animation: none !important;
+    }
+    body.animacoes-desativadas .carta::before,
+    body.animacoes-desativadas .carta::after {
+      display: none !important;
+    }
+
+    /* ===== BORDA DE RARIDADE DESATIVADA ===== */
+    body.borda-desativada .borda-raridade {
+      display: none !important;
+    }
+    body.borda-desativada .carta {
+      border: 5px solid #000;
+    }
+
+</style>
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+  <div class="fundo-cartas" id="fundoCartas">
+    <div class="fila-cartas fila-1" id="fila1"></div>
+    <div class="fila-cartas fila-2" id="fila2"></div>
+    <div class="fila-cartas fila-3" id="fila3"></div>
+    <div class="fila-cartas fila-4" id="fila4"></div>
+  </div>
+
+
+  <div class="container-principal">
+    <div class="lateral-esquerda">
+      <button class="btn-lateral" id="btnReiniciar">Reiniciar</button>
+    </div>
+
+    <div class="carta">
+      <div class="modo-edicao" id="modoEdicao">✏️ MODO EDIÇÃO</div>
+      <div class="borda-raridade raridade-s" id="bordaRaridade"></div>
+
+      <div class="topo">
+        <div class="tipoContainer" id="tooltipTipoContainer">
+          <span id="iconeTipo">🎵</span>
+          <select id="tipoCarta">
+            <option>Musical</option>
+            <option>Água</option>
+            <option>Fogo</option>
+            <option>Fantasmagórico</option>
+            <option>Estudioso</option>
+            <option>Radioativo</option>
+            <option>Natureza</option>
+            <option>Demoníaco</option>
+            <option>Angelical</option>
+            <option>Máquina</option>
+            <option>Espadachim</option>
+            <option>Monstro</option>
+            <option>Lata de Tomate</option>
+            <option>Karatê</option>
+            <option>Temporal</option>
+            <option>Trevas</option>
+          </select>
+        </div>
+        <div class="nome" contenteditable="true">???</div>
+        <div class="hp">
+          <div class="coracao-bg"></div>
+          <input class="hpValor" id="hpInput" type="text" value="200" maxlength="4" inputmode="numeric" pattern="[0-9]*">
+        </div>
+      </div>
+
+      <div class="arte" id="dropZone">
+        <div class="arte-wrapper" id="arteWrapper">
+          <img id="imagem" draggable="false">
+        </div>
+        <div class="drop">Clique ou arraste a arte do seu personagem aqui</div>
+        <input type="file" id="arquivo" accept="image/*" hidden>
+        <div class="arte-hint" id="arteHint">🖱 Arraste para mover | ⚙ Use os controles</div>
+        <button class="arte-reset" id="arteReset" onclick="resetarImagem()" title="Resetar posição">↺</button>
+        <div class="arte-controles" id="arteControles">
+          <button onclick="zoomImagem(-0.1)" title="Zoom out">−</button>
+          <button onclick="zoomImagem(0.1)" title="Zoom in">+</button>
+          <button onclick="toggleMover()" id="btnMover" title="Mover imagem">✋</button>
+        </div>
+      </div>
+
+      <div class="ataques-wrapper">
+        <div class="ataques-toolbar">
+          <button class="btn-add" id="btnAdd">+</button>
+        </div>
+        <div class="tipo-menu" id="tipoMenu">
+          <button class="opc-ataque" data-cor="ataque">
+            <span class="icone-menu"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="0" width="2" height="2" fill="#e63946"/><rect x="6" y="1" width="4" height="2" fill="#e63946"/><rect x="5" y="2" width="6" height="2" fill="#e63946"/><rect x="6" y="4" width="4" height="2" fill="#c0000f"/><rect x="7" y="6" width="2" height="2" fill="#c0000f"/><rect x="7" y="8" width="2" height="2" fill="#8a0015"/><rect x="6" y="10" width="4" height="2" fill="#8a0015"/><rect x="5" y="12" width="6" height="2" fill="#8a0015"/><rect x="4" y="14" width="8" height="2" fill="#5a000e"/></svg></span> Ataque
+          </button>
+          <button class="opc-passiva" data-cor="passiva">
+            <span class="icone-menu"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="4" width="12" height="10" fill="#2a9d8f" rx="1"/><rect x="3" y="5" width="10" height="8" fill="#4ecdc4" rx="1"/><rect x="5" y="2" width="6" height="4" fill="#2a9d8f"/><rect x="6" y="0" width="4" height="3" fill="#1a7a6d"/><rect x="7" y="7" width="2" height="2" fill="#fff" opacity="0.6"/></svg></span> Passiva
+          </button>
+          <button class="opc-habilidade" data-cor="habilidade">
+            <span class="icone-menu"><svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="0" width="2" height="4" fill="#7b2fff"/><rect x="5" y="2" width="6" height="2" fill="#7b2fff"/><rect x="3" y="4" width="10" height="2" fill="#5a1fc4"/><rect x="5" y="6" width="6" height="2" fill="#7b2fff"/><rect x="7" y="8" width="2" height="4" fill="#7b2fff"/><rect x="5" y="10" width="6" height="2" fill="#5a1fc4"/><rect x="3" y="12" width="10" height="2" fill="#3d1580"/><rect x="1" y="14" width="14" height="2" fill="#2a0f5c"/></svg></span> Habilidade
+          </button>
+        </div>
+        <div class="ataques" id="ataques"></div>
+      </div>
+
+      <div class="historia" contenteditable="true">...</div>
+
+      <div class="rank-wrapper">
+        <div class="rank-menu" id="rankMenu">
+          <button class="rank-r" data-rank="R" data-cor="#7CFF6B">
+            <span class="rank-letra">R</span>
+            <span class="rank-nome">Raro</span>
+          </button>
+          <button class="rank-s" data-rank="S" data-cor="#00BFFF">
+            <span class="rank-letra">S</span>
+            <span class="rank-nome">Super Raro</span>
+          </button>
+          <button class="rank-e" data-rank="E" data-cor="#A020F0">
+            <span class="rank-letra">E</span>
+            <span class="rank-nome">Épico</span>
+          </button>
+          <button class="rank-m" data-rank="M" data-cor="#FF2222">
+            <span class="rank-letra">M</span>
+            <span class="rank-nome">Mítico</span>
+          </button>
+          <button class="rank-l" data-rank="L" data-cor="#FFD700">
+            <span class="rank-letra">L</span>
+            <span class="rank-nome">Lendário</span>
+          </button>
+          <button class="rank-z" data-rank="Z" data-cor="arcoiris">
+            <span class="rank-letra">Z</span>
+            <span class="rank-nome">Zé</span>
+          </button>
+        </div>
+        <div class="rank" id="rankDisplay">S</div>
+      </div>
+    </div>
+
+    <!-- BOTOES LATERAIS DIREITOS (fora da carta) -->
+    <div class="lateral-direita">
+      <button class="btn-lateral" id="btnArquivar">Arquivar</button>
+      <button class="btn-lateral" id="btnAtualizar">💾 Salvar Edição</button>
+      <button class="btn-lateral" id="btnCancelarEdicao">❌ Cancelar</button>
+      <button class="btn-feitas" id="btnFeitas" onclick="irParaBanco()">📂 Feitas</button>
+    </div>
+  </div>
+
+  <script>
+    // BLOQUEAR TODOS OS target="_blank" no documento
+    document.addEventListener('click', function(e) {
+      const link = e.target.closest('a');
+      if (link && link.target === '_blank') {
+        e.preventDefault();
+        link.target = '_self';
+        link.click();
+      }
+    }, true);
+
+    function irParaBanco() {
+      window.location.href = 'file:///C:/Users/GabrielAriasCapitan/Desktop/tcc/arquivo.html';
+    }
+
+    const icones = {
+      "Fogo": "🔥", "Água": "💧", "Fantasmagórico": "👻", "Estudioso": "📚", "Radioativo": "☢️",
+      "Natureza": "🌿", "Demoníaco": "😈", "Angelical": "😇", "Máquina": "⚙️", "Musical": "🎵",
+      "Espadachim": "⚔️", "Monstro": "👹", "Lata de Tomate": "🍅", "Karatê": "🥋",
+      "Temporal": "⏳", "Trevas": "🌲"
+    };
+
+    const tipoCarta = document.getElementById("tipoCarta");
+    const iconeTipo = document.getElementById("iconeTipo");
+
+    tipoCarta.onchange = () => iconeTipo.textContent = icones[tipoCarta.value] || "?";
+    tipoCarta.onchange();
+
+    const zona = document.getElementById("dropZone");
+    const arteWrapper = document.getElementById("arteWrapper");
+    const arquivo = document.getElementById("arquivo");
+    const img = document.getElementById("imagem");
+    const textoArte = document.querySelector(".drop");
+    const arteControles = document.getElementById("arteControles");
+    const arteHint = document.getElementById("arteHint");
+    const arteReset = document.getElementById("arteReset");
+    const btnMover = document.getElementById("btnMover");
+
+    // Estado da imagem
+    let imgEstado = {
+      scale: 1,
+      x: 0,
+      y: 0,
+      movendo: false,
+      arrastando: false,
+      startX: 0,
+      startY: 0
+    };
+
+    // Timer para esconder controles
+    let controlesTimer = null;
+
+    function mostrarControles() {
+      arteControles.classList.add("visivel");
+      arteReset.classList.add("visivel");
+      clearTimeout(controlesTimer);
+      controlesTimer = setTimeout(() => {
+        arteControles.classList.remove("visivel");
+        arteReset.classList.remove("visivel");
+      }, 5000);
+    }
+
+    function aplicarTransform() {
+      arteWrapper.style.transform = `translate(${imgEstado.x}px, ${imgEstado.y}px) scale(${imgEstado.scale})`;
+    }
+
+    function carregarImagem(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = e => {
+        img.src = e.target.result;
+        textoArte.style.display = "none";
+        // Resetar posição ao carregar nova imagem
+        imgEstado = { scale: 1, x: 0, y: 0, movendo: false, arrastando: false, startX: 0, startY: 0 };
+        aplicarTransform();
+        // Mostrar hint brevemente
+        arteHint.classList.add("visivel");
+        setTimeout(() => arteHint.classList.remove("visivel"), 2500);
+      };
+      r.readAsDataURL(file);
+    }
+
+    zona.onclick = (e) => {
+      if (e.target !== arquivo && !e.target.closest('.arte-controles') && !e.target.closest('.arte-reset')) {
+        // Se já tem imagem, mostrar controles. Se não, abrir arquivo
+        if (img.src && img.src !== window.location.href && textoArte.style.display === "none") {
+          mostrarControles();
+        } else {
+          arquivo.click();
+        }
+      }
+    };
+
+    arquivo.onchange = () => carregarImagem(arquivo.files[0]);
+
+    zona.addEventListener("dragover", e => e.preventDefault());
+    zona.addEventListener("drop", e => {
+      e.preventDefault();
+      carregarImagem(e.dataTransfer.files[0]);
+    });
+
+    document.addEventListener("paste", e => {
+      for (const item of e.clipboardData.items) {
+        if (item.type.includes("image")) carregarImagem(item.getAsFile());
+      }
+    });
+
+    // ===== CONTROLES DE IMAGEM =====
+    function zoomImagem(delta) {
+      imgEstado.scale = Math.max(0.5, Math.min(3, imgEstado.scale + delta));
+      aplicarTransform();
+      mostrarControles();
+    }
+
+    function toggleMover() {
+      imgEstado.movendo = !imgEstado.movendo;
+      zona.classList.toggle("movendo", imgEstado.movendo);
+      btnMover.style.background = imgEstado.movendo ? "#44aaff" : "#fff";
+      btnMover.style.color = imgEstado.movendo ? "#fff" : "#000";
+      mostrarControles();
+    }
+
+    function resetarImagem() {
+      imgEstado = { scale: 1, x: 0, y: 0, movendo: false, arrastando: false, startX: 0, startY: 0 };
+      aplicarTransform();
+      zona.classList.remove("movendo");
+      btnMover.style.background = "#fff";
+      btnMover.style.color = "#000";
+      mostrarControles();
+    }
+
+    // Drag para mover a imagem
+    zona.addEventListener("mousedown", (e) => {
+      if (!img.src || img.src === window.location.href) return;
+      if (e.target.closest('.arte-controles') || e.target.closest('.arte-reset')) return;
+
+      imgEstado.arrastando = true;
+      imgEstado.startX = e.clientX - imgEstado.x;
+      imgEstado.startY = e.clientY - imgEstado.y;
+      zona.style.cursor = "grabbing";
+      mostrarControles();
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!imgEstado.arrastando) return;
+      e.preventDefault();
+      imgEstado.x = e.clientX - imgEstado.startX;
+      imgEstado.y = e.clientY - imgEstado.startY;
+      aplicarTransform();
+    });
+
+    document.addEventListener("mouseup", () => {
+      imgEstado.arrastando = false;
+      zona.style.cursor = imgEstado.movendo ? "grab" : "pointer";
+    });
+
+    // Scroll wheel para zoom
+    zona.addEventListener("wheel", (e) => {
+      if (!img.src || img.src === window.location.href) return;
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.05 : 0.05;
+      imgEstado.scale = Math.max(0.5, Math.min(3, imgEstado.scale + delta));
+      aplicarTransform();
+      mostrarControles();
+    });
+
+    const hpInput = document.getElementById("hpInput");
+
+    hpInput.addEventListener("focus", () => {
+      if (hpInput.value === "200") hpInput.value = "";
+    });
+
+    hpInput.addEventListener("blur", () => {
+      let val = parseInt(hpInput.value.trim());
+      if (isNaN(val) || val < 200) {
+        hpInput.value = "200";
+      } else if (val > 1000) {
+        hpInput.value = "1000";
+      }
+    });
+
+    hpInput.addEventListener("input", () => {
+      // Limpar não-numéricos
+      let val = hpInput.value.replace(/[^0-9]/g, "");
+
+      // Regra: se primeiro dígito for 1, só permite 0 nos seguintes (1000)
+      // Se primeiro dígito for 2-9, permite no máximo 3 dígitos (até 999)
+      if (val.length > 0) {
+        const primeiro = val[0];
+
+        // Se começa com 1: só permite 0 nos dígitos seguintes
+        if (primeiro === "1") {
+          // Verificar se algum dígito após o primeiro não é 0
+          let novoVal = "1";
+          for (let i = 1; i < val.length; i++) {
+            if (val[i] === "0") {
+              novoVal += "0";
+            }
+            // Se não for 0, ignora (não adiciona)
+          }
+          // Máximo 4 dígitos (1000)
+          if (novoVal.length > 4) {
+            novoVal = novoVal.slice(0, 4);
+          }
+          val = novoVal;
+        } else if (primeiro !== "1" && val.length > 3) {
+          // Se começa com 2-9: máximo 3 dígitos
+          val = val.slice(0, 3);
+        }
+      }
+
+      hpInput.value = val;
+    });
+
+    hpInput.addEventListener("keydown", (e) => {
+      const allowed = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End"];
+      if (!allowed.includes(e.key) && (e.key < "0" || e.key > "9")) {
+        e.preventDefault();
+        return;
+      }
+
+      const val = hpInput.value.replace(/[^0-9]/g, "");
+
+      // Se primeiro dígito for 1: só permite 0 nos seguintes, e máximo 4 dígitos
+      if (val.length > 0 && val[0] === "1") {
+        // Bloquear quinto dígito
+        if (val.length >= 4 && e.key >= "0" && e.key <= "9") {
+          e.preventDefault();
+          return;
+        }
+        // Bloquear qualquer dígito que não seja 0 após o 1
+        if (val.length >= 1 && e.key >= "1" && e.key <= "9") {
+          e.preventDefault();
+          return;
+        }
+      }
+
+      // Se primeiro dígito for 2-9: bloquear quarto dígito
+      if (val.length >= 3 && val[0] !== "1" && e.key >= "0" && e.key <= "9") {
+        e.preventDefault();
+      }
+    });
+
+const nomeInput = document.querySelector(".nome");
+
+nomeInput.addEventListener("focus", () => {
+  if (nomeInput.textContent === "???") nomeInput.textContent = "";
+});
+
+nomeInput.addEventListener("blur", () => {
+  if (nomeInput.textContent.trim() === "") nomeInput.textContent = "???";
+});
+
+nomeInput.addEventListener("keydown", (e) => {
+  // Bloquear Enter no nome
+  if (e.key === "Enter") {
+    e.preventDefault();
+    return;
+  }
+  // Limitar a 30 caracteres (exceto teclas de controle)
+  const allowed = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Home", "End", "Shift", "Control", "Alt", "Meta", "CapsLock"];
+  if (!allowed.includes(e.key) && nomeInput.textContent.length >= 30) {
+    e.preventDefault();
+  }
+});
+
+nomeInput.addEventListener("input", () => {
+  if (nomeInput.textContent.length > 30) {
+    nomeInput.textContent = nomeInput.textContent.slice(0, 30);
+  }
+});
+
+    const btnAdd = document.getElementById("btnAdd");
+    const tipoMenu = document.getElementById("tipoMenu");
+    const ataques = document.getElementById("ataques");
+
+    const cfg = {
+      ataque: { label: "Ataque", cor: "#c0000f" },
+      passiva: { label: "Passiva", cor: "#0f6e56" },
+      habilidade: { label: "Habilidade", cor: "#5a1fc4" }
+    };
+
+    function criarLinha(cor, texto = "") {
+      const c = cfg[cor];
+      const div = document.createElement("div");
+      div.className = "linha-entrada";
+      div.dataset.cor = cor;
+
+      const label = document.createElement("span");
+      label.className = "linha-label";
+      label.style.color = c.cor;
+      label.contentEditable = "false";
+
+      // Adicionar ícone pixel art antes do texto
+      const iconSpan = document.createElement("span");
+      iconSpan.className = "icon-" + cor;
+      label.appendChild(iconSpan);
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = c.label + ":";
+      label.appendChild(textSpan);
+
+      div.appendChild(label);
+
+      const campo = document.createElement("span");
+      campo.className = "linha-campo";
+      campo.contentEditable = "true";
+      campo.textContent = texto;
+      div.appendChild(campo);
+
+      return { div, campo };
+    }
+
+    function inserirLinha(cor, texto = "") {
+      // Verificar limite de 3 linhas no total
+      const linhasAtuais = ataques.querySelectorAll('.linha-entrada').length;
+      if (linhasAtuais >= 3) {
+        alert('Limite máximo de 3 habilidades atingido!');
+        return;
+      }
+
+      const { div, campo } = criarLinha(cor, texto);
+      ataques.appendChild(div);
+      atualizarBotaoAdd(); // Atualizar estado do botão +
+      campo.focus();
+
+      const r = document.createRange();
+      const s = window.getSelection();
+      r.selectNodeContents(campo);
+      r.collapse(false);
+      s.removeAllRanges();
+      s.addRange(r);
+    }
+
+    // Função para atualizar o estado visual do botão +
+    function atualizarBotaoAdd() {
+      const linhasAtuais = ataques.querySelectorAll('.linha-entrada').length;
+      if (linhasAtuais >= 3) {
+        btnAdd.style.opacity = '0.4';
+        btnAdd.style.cursor = 'not-allowed';
+        btnAdd.title = 'Limite máximo de 3 habilidades atingido';
+      } else {
+        btnAdd.style.opacity = '1';
+        btnAdd.style.cursor = 'pointer';
+        btnAdd.title = '';
+      }
+    }
+
+    btnAdd.addEventListener("click", (e) => {
+      e.stopPropagation();
+      // Verificar limite antes de abrir o menu
+      const linhasAtuais = ataques.querySelectorAll('.linha-entrada').length;
+      if (linhasAtuais >= 3) {
+        alert('Limite máximo de 3 habilidades atingido!');
+        return;
+      }
+      tipoMenu.classList.toggle("aberto");
+    });
+
+    document.addEventListener("click", () => tipoMenu.classList.remove("aberto"));
+    tipoMenu.addEventListener("click", e => e.stopPropagation());
+
+    tipoMenu.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tipoMenu.classList.remove("aberto");
+        inserirLinha(btn.dataset.cor);
+      });
+    });
+
+    ataques.addEventListener("keydown", (e) => {
+      const sel = window.getSelection();
+      if (!sel.rangeCount) return;
+
+      let node = sel.anchorNode;
+      let linhaEntrada = null;
+
+      while (node && node !== ataques) {
+        if (node.classList && node.classList.contains("linha-entrada")) {
+          linhaEntrada = node;
+          break;
+        }
+        node = node.parentNode;
+      }
+
+      if (!linhaEntrada) return;
+      const campo = linhaEntrada.querySelector(".linha-campo");
+
+      if (e.key === "Enter") {
+        e.preventDefault();
+        // Verificar limite de 3 linhas
+        const linhasAtuais = ataques.querySelectorAll('.linha-entrada').length;
+        if (linhasAtuais >= 3) {
+          alert('Limite máximo de 3 habilidades atingido!');
+          return;
+        }
+        const cor = linhaEntrada.dataset.cor;
+        const { div, campo: novoCampo } = criarLinha(cor);
+        linhaEntrada.after(div);
+        novoCampo.focus();
+
+        const r = document.createRange();
+        const s = window.getSelection();
+        r.selectNodeContents(novoCampo);
+        r.collapse(false);
+        s.removeAllRanges();
+        s.addRange(r);
+        return;
+      }
+
+      if (e.key === "Backspace") {
+        if (campo.textContent.length === 0) {
+          e.preventDefault();
+
+          const linhaAnterior = linhaEntrada.previousElementSibling;
+          if (linhaAnterior && linhaAnterior.classList.contains("linha-entrada")) {
+            const campoAnterior = linhaAnterior.querySelector(".linha-campo");
+            campoAnterior.focus();
+
+            const r = document.createRange();
+            const s = window.getSelection();
+            r.selectNodeContents(campoAnterior);
+            r.collapse(false);
+            s.removeAllRanges();
+            s.addRange(r);
+          }
+
+          linhaEntrada.remove();
+          atualizarBotaoAdd(); // Atualizar estado do botão + após remover
+        }
+      }
+    });
+
+    const rankDisplay = document.getElementById("rankDisplay");
+    const rankMenu = document.getElementById("rankMenu");
+    const bordaRaridade = document.getElementById("bordaRaridade");
+
+    function atualizarRank(valor, cor) {
+      rankDisplay.innerText = valor;
+      rankDisplay.style.backgroundImage = "none";
+      rankDisplay.style.webkitBackgroundClip = "unset";
+      rankDisplay.style.backgroundClip = "unset";
+      rankDisplay.style.webkitTextFillColor = "unset";
+
+      if (cor === "arcoiris") {
+        rankDisplay.innerHTML = `<span class="texto-arcoiris">${valor}</span>`;
+      } else {
+        rankDisplay.style.color = cor;
+      }
+
+      bordaRaridade.className = "borda-raridade";
+      if (cor === "arcoiris") {
+        bordaRaridade.classList.add("raridade-z");
+      } else {
+        bordaRaridade.classList.add(`raridade-${valor.toLowerCase()}`);
+      }
+    }
+
+    rankDisplay.addEventListener("click", (e) => {
+      e.stopPropagation();
+      rankMenu.classList.toggle("aberto");
+    });
+
+    document.addEventListener("click", () => rankMenu.classList.remove("aberto"));
+    rankMenu.addEventListener("click", e => e.stopPropagation());
+
+    rankMenu.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const rank = btn.dataset.rank;
+        const cor = btn.dataset.cor;
+        atualizarRank(rank, cor);
+        rankMenu.classList.remove("aberto");
+      });
+    });
+
+    atualizarRank("S", "#00BFFF");
+
+    // ===== SISTEMA DE EDIÇÃO =====
+    let cartaEditandoIndex = -1;
+    let cartaEditandoOriginal = null;
+
+    const btnReiniciar = document.getElementById("btnReiniciar");
+    const btnArquivar = document.getElementById("btnArquivar");
+    const btnAtualizar = document.getElementById("btnAtualizar");
+    const btnCancelarEdicao = document.getElementById("btnCancelarEdicao");
+    const modoEdicao = document.getElementById("modoEdicao");
+
+    function entrarModoEdicao(cartaData, index) {
+      cartaEditandoIndex = index;
+      cartaEditandoOriginal = JSON.parse(JSON.stringify(cartaData));
+
+      document.querySelector(".nome").textContent = cartaData.nome;
+      tipoCarta.value = cartaData.tipo;
+      tipoCarta.onchange();
+      hpInput.value = cartaData.hp;
+
+      if (cartaData.imagem) {
+        img.src = cartaData.imagem;
+        textoArte.style.display = "none";
+      } else {
+        img.src = "";
+        textoArte.style.display = "flex";
+      }
+
+      ataques.innerHTML = "";
+      if (cartaData.ataques && cartaData.ataques.length > 0) {
+        cartaData.ataques.forEach(a => {
+          const { div } = criarLinha(a.tipo, a.texto);
+          ataques.appendChild(div);
+        });
+      }
+
+      document.querySelector(".historia").textContent = cartaData.historia || "...";
+
+      const rankCor = {
+        'R': '#7CFF6B', 'S': '#00BFFF', 'E': '#A020F0',
+        'M': '#FF2222', 'L': '#FFD700', 'Z': 'arcoiris'
+      }[cartaData.rank] || '#00BFFF';
+      atualizarRank(cartaData.rank, rankCor);
+
+      modoEdicao.classList.add("ativo");
+      btnArquivar.style.display = "none";
+      btnAtualizar.style.display = "block";
+      btnCancelarEdicao.style.display = "block";
+    }
+
+    function sairModoEdicao() {
+      cartaEditandoIndex = -1;
+      cartaEditandoOriginal = null;
+      modoEdicao.classList.remove("ativo");
+      btnArquivar.style.display = "block";
+      btnAtualizar.style.display = "none";
+      btnCancelarEdicao.style.display = "none";
+    }
+
+    btnCancelarEdicao.addEventListener("click", () => {
+      if (confirm("Cancelar edição? As alterações serão perdidas.")) {
+        if (cartaEditandoOriginal) {
+          entrarModoEdicao(cartaEditandoOriginal, cartaEditandoIndex);
+        }
+        sairModoEdicao();
+        reiniciarCarta();
+      }
+    });
+
+    btnAtualizar.addEventListener("click", () => {
+      if (cartaEditandoIndex === -1) return;
+
+      const cartaData = {
+        nome: document.querySelector(".nome").textContent,
+        tipo: tipoCarta.value,
+        hp: hpInput.value,
+        imagem: img.src || null,
+        ataques: Array.from(ataques.querySelectorAll(".linha-entrada")).map(l => ({
+          tipo: l.dataset.cor,
+          texto: l.querySelector(".linha-campo").textContent
+        })),
+        historia: document.querySelector(".historia").textContent,
+        rank: rankDisplay.textContent.trim()
+      };
+
+      let bancoCartas = JSON.parse(localStorage.getItem('bancoCartas') || '[]');
+      if (cartaEditandoIndex >= 0 && cartaEditandoIndex < bancoCartas.length) {
+        bancoCartas[cartaEditandoIndex] = cartaData;
+        localStorage.setItem('bancoCartas', JSON.stringify(bancoCartas));
+        alert("Carta atualizada com sucesso!");
+        sairModoEdicao();
+        window.location.href = 'file:///C:/Users/GabrielAriasCapitan/Desktop/tcc/arquivo.html';
+      }
+    });
+
+    function reiniciarCarta() {
+      document.querySelector(".nome").textContent = "???";
+      hpInput.value = "200";
+      img.src = "";
+      textoArte.style.display = "flex";
+      ataques.innerHTML = "";
+      document.querySelector(".historia").textContent = "...";
+      tipoCarta.value = "Musical";
+      tipoCarta.onchange();
+      atualizarRank("S", "#00BFFF");
+    }
+
+    btnReiniciar.addEventListener("click", () => {
+      if (confirm("Tem certeza que deseja reiniciar a carta? Todos os dados serão perdidos.")) {
+        reiniciarCarta();
+        sairModoEdicao();
+      }
+    });
+
+    btnArquivar.addEventListener("click", () => {
+      const cartaData = {
+        nome: document.querySelector(".nome").textContent,
+        tipo: tipoCarta.value,
+        hp: hpInput.value,
+        imagem: img.src || null,
+        ataques: Array.from(ataques.querySelectorAll(".linha-entrada")).map(l => ({
+          tipo: l.dataset.cor,
+          texto: l.querySelector(".linha-campo").textContent
+        })),
+        historia: document.querySelector(".historia").textContent,
+        rank: rankDisplay.textContent.trim()
+      };
+
+      let bancoCartas = JSON.parse(localStorage.getItem('bancoCartas') || '[]');
+      bancoCartas.push(cartaData);
+      localStorage.setItem('bancoCartas', JSON.stringify(bancoCartas));
+
+      alert("Carta arquivada no banco de dados com sucesso!");
+      window.location.href = 'file:///C:/Users/GabrielAriasCapitan/Desktop/tcc/arquivo.html';
+    });
+
+    // Verificar se veio do banco para edição
+    const params = new URLSearchParams(window.location.search);
+    const editarIndex = params.get('editar');
+    if (editarIndex !== null) {
+      let bancoCartas = JSON.parse(localStorage.getItem('bancoCartas') || '[]');
+      const index = parseInt(editarIndex);
+      if (index >= 0 && index < bancoCartas.length) {
+        entrarModoEdicao(bancoCartas[index], index);
+      }
+    }
+  
+
+    // ===== FUNDO ANIMADO COM CARTAS DO BANCO =====
+    function carregarFundoCartas() {
+      const bancoCartas = JSON.parse(localStorage.getItem('bancoCartas') || '[]');
+      if (bancoCartas.length === 0) return;
+
+      const filas = ['fila1', 'fila2', 'fila3', 'fila4'];
+      const cartasPorFila = 12;
+
+      const icones = {
+        "Fogo": "🔥", "Água": "💧", "Fantasmagórico": "👻", "Estudioso": "📚", "Radioativo": "☢️",
+        "Natureza": "🌿", "Demoníaco": "😈", "Angelical": "😇", "Máquina": "⚙️", "Musical": "🎵",
+        "Espadachim": "⚔️", "Monstro": "👹", "Lata de Tomate": "🍅", "Karatê": "🥋",
+        "Temporal": "⏳", "Trevas": "🌲"
+      };
+
+      filas.forEach((filaId, idx) => {
+        const fila = document.getElementById(filaId);
+        if (!fila) return;
+
+        let html = '';
+        const cartasLoop = [...bancoCartas, ...bancoCartas, ...bancoCartas];
+
+        for (let i = 0; i < cartasPorFila; i++) {
+          const carta = cartasLoop[(idx * 3 + i) % cartasLoop.length];
+          if (!carta) {
+            html += '<div class="mini-carta-vazio">🎴</div>';
+            continue;
+          }
+
+          const rankCor = {
+            'R': '#7CFF6B', 'S': '#00BFFF', 'E': '#A020F0',
+            'M': '#FF2222', 'L': '#FFD700', 'Z': 'arcoiris'
+          }[carta.rank] || '#000';
+
+          const rankStyle = carta.rank === 'Z'
+            ? 'background: linear-gradient(90deg, #ff0000, #ff8800, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff); color: #fff; font-size: 8px;'
+            : `color: ${rankCor}; border-color: ${rankCor};`;
+
+          const tipoIcone = icones[carta.tipo] || "❓";
+
+          const imgHTML = carta.imagem
+            ? `<img class="mini-carta-img" src="${carta.imagem}" alt="">`
+            : `<div class="mini-carta-img" style="display:flex;align-items:center;justify-content:center;font-size:24px;">${tipoIcone}</div>`;
+
+          html += `
+            <div class="mini-carta">
+              ${imgHTML}
+              <div class="mini-carta-info">
+                <div class="mini-carta-nome">${carta.nome}</div>
+                <div class="mini-carta-tipo">${tipoIcone} ${carta.tipo}</div>
+                <div class="mini-carta-rank" style="${rankStyle}">${carta.rank}</div>
+              </div>
+            </div>
+          `;
+        }
+        fila.innerHTML = html + html;
+      });
+    }
+
+    carregarFundoCartas();
+
+    // ===== SISTEMA DE TOOLTIPS DINÂMICO INTELIGENTE =====
+    (function() {
+      // Criar elemento tooltip único
+      const tooltip = document.createElement('div');
+      tooltip.className = 'tooltip-explica';
+      tooltip.innerHTML = '<span class="tooltip-titulo"></span><span class="tooltip-texto"></span><span class="tooltip-dica"></span>';
+      document.body.appendChild(tooltip);
+
+      const tituloEl = tooltip.querySelector('.tooltip-titulo');
+      const textoEl = tooltip.querySelector('.tooltip-texto');
+      const dicaEl = tooltip.querySelector('.tooltip-dica');
+
+      // Configurações de explicações por área
+      const explicacoes = {
+        tipo: {
+          titulo: '🎭 Tipo / Elemento',
+          texto: 'Define a natureza do seu personagem! Escolha entre Fogo, Água, Musical, Fantasmagórico e muitos outros. Cada tipo tem um ícone único que representa suas características.',
+          dica: '💡 Clique no círculo para abrir o menu de tipos.',
+          categoria: 'tipo-info'
+        },
+        nome: {
+          titulo: '✏️ Nome do Personagem',
+          texto: 'O título que identifica sua criação! Este é o nome que aparecerá no topo da carta e no banco de dados.',
+          dica: '💡 Máximo 30 caracteres. Clique para editar — o "???" some automaticamente!',
+          categoria: 'nome-info'
+        },
+        hp: {
+          titulo: '❤️ HP (Pontos de Vida)',
+          texto: 'Determina a resistência do personagem em combate. Quanto maior o HP, mais difícil de ser derrotado.',
+          dica: '💡 Mínimo: 200 | Máximo: 1000. Se digitar 1, só aceita 0 depois (1000)!',
+          categoria: 'hp-info'
+        },
+        arte: {
+          titulo: '🖼️ Arte do Personagem',
+          texto: 'A imagem que representa visualmente seu personagem. Pode ser carregada do computador, arrastada ou colada (Ctrl+V).',
+          dica: '💡 Clique para carregar | Arraste para mover | +/- ou scroll para zoom | ✋ para modo mover',
+          categoria: 'arte-info'
+        },
+        ataques: {
+          titulo: '⚔️ Ataques & Habilidades',
+          texto: 'Aqui você define as habilidades de combate do personagem. Adicione Ataques (dano), Passivas (defesa) ou Habilidades especiais.',
+          dica: '💡 Clique no + para adicionar. Pressione Enter para nova linha do mesmo tipo. Backspace em linha vazia remove.',
+          categoria: 'ataques-info'
+        },
+        historia: {
+          titulo: '📖 História & Lore',
+          texto: 'O background narrativo do personagem. Conte quem ele é, de onde veio, suas motivações e objetivos no mundo.',
+          dica: '💡 Clique para escrever a história. Seja criativo e detalhado!',
+          categoria: 'historia-info'
+        },
+        rank: {
+          titulo: '⭐ Rank de Raridade',
+          texto: 'Define o quão raro e poderoso é o personagem. Ranks mais altos indicam personagens mais difíceis de obter.',
+          dica: '💡 R=Raro | S=Super Raro | E=Épico | M=Mítico | L=Lendário | Z=Zé (Arco-íris!)',
+          categoria: 'rank-info'
+        },
+        botoes: {
+          titulo: '🎮 Botões de Ação',
+          texto: 'Controles principais do criador de cartas. Reinicie, arquive no banco de dados ou acesse cartas já feitas.',
+          dica: '💡 "Arquivar" salva no banco | "Feitas" mostra todas as cartas criadas',
+          categoria: 'botoes-info'
+        },
+        default: {
+          titulo: '🎴 Criador de Cartas',
+          texto: 'Passe o mouse sobre qualquer área da carta para ver explicações detalhadas sobre cada elemento.',
+          dica: '💡 Comece escolhendo o tipo e o nome do personagem!',
+          categoria: 'default-info'
+        }
+      };
+
+      let timer = null;
+      let currentArea = null;
+      let highlightEl = null;
+
+      // Mapeamento de elementos para áreas
+      function identificarArea(el) {
+        if (!el) return 'default';
+
+        // Verificar se está dentro de alguma área conhecida
+        if (el.closest('.tipoContainer') || el.closest('#tipoCarta') || el.closest('#iconeTipo')) return 'tipo';
+        if (el.closest('.nome')) return 'nome';
+        if (el.closest('.hp') || el.closest('#hpInput') || el.closest('.coracao-bg')) return 'hp';
+        if (el.closest('.arte') || el.closest('#dropZone') || el.closest('#arteWrapper') || el.closest('#imagem')) return 'arte';
+        if (el.closest('.ataques-wrapper') || el.closest('.ataques') || el.closest('.ataques-toolbar') || el.closest('.linha-entrada')) return 'ataques';
+        if (el.closest('.historia')) return 'historia';
+        if (el.closest('.rank-wrapper') || el.closest('.rank') || el.closest('.rank-menu')) return 'rank';
+        if (el.closest('.lateral-esquerda') || el.closest('.lateral-direita') || el.closest('.btn-lateral') || el.closest('.btn-feitas')) return 'botoes';
+        if (el.closest('.carta')) return 'default'; // Dentro da carta mas sem área específica
+
+        return null; // Fora da carta, não mostrar
+      }
+
+      // Posicionar tooltip estrategicamente fora da carta
+      function posicionarTooltip(area, targetEl) {
+        const cartaRect = document.querySelector('.carta').getBoundingClientRect();
+        const tooltipRect = tooltip.getBoundingClientRect();
+        const viewportW = window.innerWidth;
+        const viewportH = window.innerHeight;
+
+        let left, top;
+        const margin = 20;
+        const arrowSize = 15;
+
+        // Estratégia: posicionar nas laterais da carta, fora dela
+        // Se a área está na metade esquerda da carta → tooltip na direita da carta
+        // Se a área está na metade direita da carta → tooltip na esquerda da carta
+        // Se a área está no topo → tooltip embaixo
+        // Se a área está embaixo → tooltip no topo
+
+        const targetRect = targetEl ? targetEl.getBoundingClientRect() : cartaRect;
+        const targetCenterX = targetRect.left + targetRect.width / 2;
+        const targetCenterY = targetRect.top + targetRect.height / 2;
+        const cartaCenterX = cartaRect.left + cartaRect.width / 2;
+        const cartaCenterY = cartaRect.top + cartaRect.height / 2;
+
+        // Determinar lado preferencial baseado na posição do elemento dentro da carta
+        const isLeftSide = targetCenterX < cartaCenterX;
+        const isTopSide = targetCenterY < cartaCenterY;
+
+        // Tentar posicionar na lateral direita ou esquerda da tela (fora da carta)
+        // Prioridade: direita da carta, esquerda da carta, abaixo, acima
+
+        const espacoDireita = viewportW - cartaRect.right;
+        const espacoEsquerda = cartaRect.left;
+        const espacoAbaixo = viewportH - cartaRect.bottom;
+        const espacoAcima = cartaRect.top;
+
+        // Escolher o melhor lado baseado no espaço disponível e na posição do elemento
+        let posicao = 'direita';
+
+        if (espacoDireita >= tooltipRect.width + margin * 2) {
+          posicao = 'direita';
+        } else if (espacoEsquerda >= tooltipRect.width + margin * 2) {
+          posicao = 'esquerda';
+        } else if (espacoAbaixo >= tooltipRect.height + margin * 2) {
+          posicao = 'abaixo';
+        } else if (espacoAcima >= tooltipRect.height + margin * 2) {
+          posicao = 'acima';
+        } else {
+          // Fallback: lado com mais espaço
+          posicao = espacoDireita > espacoEsquerda ? 'direita' : 'esquerda';
+        }
+
+        // Ajustar se o elemento está muito próximo de um lado
+        if (isLeftSide && espacoDireita > tooltipRect.width) {
+          posicao = 'direita';
+        } else if (!isLeftSide && espacoEsquerda > tooltipRect.width) {
+          posicao = 'esquerda';
+        }
+
+        // Calcular posição final
+        switch (posicao) {
+          case 'direita':
+            left = cartaRect.right + margin;
+            top = Math.max(margin, Math.min(viewportH - tooltipRect.height - margin, 
+              targetCenterY - tooltipRect.height / 2));
+            break;
+          case 'esquerda':
+            left = cartaRect.left - tooltipRect.width - margin;
+            top = Math.max(margin, Math.min(viewportH - tooltipRect.height - margin, 
+              targetCenterY - tooltipRect.height / 2));
+            break;
+          case 'abaixo':
+            left = Math.max(margin, Math.min(viewportW - tooltipRect.width - margin,
+              targetCenterX - tooltipRect.width / 2));
+            top = cartaRect.bottom + margin;
+            break;
+          case 'acima':
+            left = Math.max(margin, Math.min(viewportW - tooltipRect.width - margin,
+              targetCenterX - tooltipRect.width / 2));
+            top = cartaRect.top - tooltipRect.height - margin;
+            break;
+        }
+
+        // Ajustar posição do tooltip do rank para ficar mais acima
+        if (area === 'rank') {
+          top -= 80; // Subir 80 pixels a explicação do rank
+        }
+
+        // Garantir que não saia da viewport
+        left = Math.max(margin, Math.min(viewportW - tooltipRect.width - margin, left));
+        top = Math.max(margin, Math.min(viewportH - tooltipRect.height - margin, top));
+
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+      }
+
+      // Adicionar highlight visual
+      function addHighlight(el) {
+        removeHighlight();
+        if (!el) return;
+
+        // Encontrar o container da área
+        let container = el.closest('.tipoContainer') || 
+                       el.closest('.nome') || 
+                       el.closest('.hp') || 
+                       el.closest('.arte') || 
+                       el.closest('.ataques-wrapper') || 
+                       el.closest('.historia') || 
+                       el.closest('.rank-wrapper') ||
+                       el.closest('.lateral-esquerda') ||
+                       el.closest('.lateral-direita');
+
+        if (container) {
+          container.classList.add('area-highlight');
+          highlightEl = container;
+        }
+      }
+
+      function removeHighlight() {
+        if (highlightEl) {
+          highlightEl.classList.remove('area-highlight');
+          highlightEl = null;
+        }
+      }
+
+      // Event listeners
+      document.addEventListener('mouseover', (e) => {
+        const area = identificarArea(e.target);
+
+        if (!area) {
+          // Fora da carta, esconder tooltip
+          clearTimeout(timer);
+          tooltip.classList.remove('mostrar');
+          removeHighlight();
+          currentArea = null;
+          return;
+        }
+
+        // Se mudou de área
+        if (area !== currentArea) {
+          currentArea = area;
+          clearTimeout(timer);
+
+          const info = explicacoes[area] || explicacoes.default;
+
+          // Atualizar conteúdo
+          tituloEl.textContent = info.titulo;
+          textoEl.textContent = info.texto;
+          dicaEl.textContent = info.dica;
+
+          // Atualizar categoria (cor)
+          tooltip.className = 'tooltip-explica ' + info.categoria;
+
+          // Highlight visual
+          addHighlight(e.target);
+
+          // Pequeno delay para não ficar piscando
+          timer = setTimeout(() => {
+            tooltip.classList.add('mostrar');
+            // Recalcular posição após mostrar (para ter dimensões corretas)
+            requestAnimationFrame(() => {
+              posicionarTooltip(area, e.target);
+            });
+          }, 300);
+        }
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        // Verificar se realmente saiu da carta
+        const related = e.relatedTarget;
+        if (!related || !related.closest('.carta') && !related.closest('.lateral-esquerda') && !related.closest('.lateral-direita')) {
+          clearTimeout(timer);
+          tooltip.classList.remove('mostrar');
+          removeHighlight();
+          currentArea = null;
+        }
+      });
+
+      // Atualizar posição ao redimensionar
+      window.addEventListener('resize', () => {
+        if (tooltip.classList.contains('mostrar')) {
+          posicionarTooltip(currentArea, document.querySelector('.area-highlight'));
+        }
+      });
+
+      // Esconder tooltip ao clicar
+      document.addEventListener('click', () => {
+        tooltip.classList.remove('mostrar');
+        removeHighlight();
+        currentArea = null;
+      });
+    })();
+
+
+
+    // ===== EFEITO 3D - VIRAR CARTA NAS EXTREMIDADES =====
+    let efeito3DAtivo = false;
+    let handlerMouseMove3D = null;
+    let handlerMouseLeave3D = null;
+
+    const carta3D = document.querySelector('.carta');
+    const ZONA_MARGEM = 120;
+    const classesVirar = [
+      'virar-esquerda', 'virar-direita', 'virar-cima', 'virar-baixo',
+      'virar-canto-superior-esquerdo', 'virar-canto-superior-direito',
+      'virar-canto-inferior-esquerdo', 'virar-canto-inferior-direito'
+    ];
+
+    function limparClasses3D() {
+      classesVirar.forEach(c => carta3D.classList.remove(c));
+    }
+
+    function aplicarVirada(e) {
+      const rect = carta3D.getBoundingClientRect();
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+
+      const areaX = mouseX >= rect.left - ZONA_MARGEM && mouseX <= rect.right + ZONA_MARGEM;
+      const areaY = mouseY >= rect.top - ZONA_MARGEM && mouseY <= rect.bottom + ZONA_MARGEM;
+
+      if (!areaX || !areaY) {
+        limparClasses3D();
+        return;
+      }
+
+      const distEsquerda = mouseX - rect.left;
+      const distDireita = rect.right - mouseX;
+      const distTopo = mouseY - rect.top;
+      const distBaixo = rect.bottom - mouseY;
+
+      const naEsquerda = distEsquerda <= ZONA_MARGEM && distEsquerda >= -ZONA_MARGEM;
+      const naDireita = distDireita <= ZONA_MARGEM && distDireita >= -ZONA_MARGEM;
+      const naCima = distTopo <= ZONA_MARGEM && distTopo >= -ZONA_MARGEM;
+      const naBaixo = distBaixo <= ZONA_MARGEM && distBaixo >= -ZONA_MARGEM;
+
+      const cantoSE = naEsquerda && naCima;
+      const cantoSD = naDireita && naCima;
+      const cantoIE = naEsquerda && naBaixo;
+      const cantoID = naDireita && naBaixo;
+
+      limparClasses3D();
+
+      if (cantoSE) {
+        carta3D.classList.add('virar-canto-superior-esquerdo');
+      } else if (cantoSD) {
+        carta3D.classList.add('virar-canto-superior-direito');
+      } else if (cantoIE) {
+        carta3D.classList.add('virar-canto-inferior-esquerdo');
+      } else if (cantoID) {
+        carta3D.classList.add('virar-canto-inferior-direito');
+      } else if (naEsquerda) {
+        carta3D.classList.add('virar-esquerda');
+      } else if (naDireita) {
+        carta3D.classList.add('virar-direita');
+      } else if (naCima) {
+        carta3D.classList.add('virar-cima');
+      } else if (naBaixo) {
+        carta3D.classList.add('virar-baixo');
+      }
+    }
+
+    function ativarEfeito3D() {
+      handlerMouseMove3D = aplicarVirada;
+      handlerMouseLeave3D = limparClasses3D;
+      document.addEventListener('mousemove', handlerMouseMove3D);
+      document.addEventListener('mouseleave', handlerMouseLeave3D);
+    }
+
+    function desativarEfeito3D() {
+      if (handlerMouseMove3D) {
+        document.removeEventListener('mousemove', handlerMouseMove3D);
+        document.removeEventListener('mouseleave', handlerMouseLeave3D);
+        handlerMouseMove3D = null;
+        handlerMouseLeave3D = null;
+      }
+      limparClasses3D();
+    }
+
+    function toggleEfeito3D() {
+      const btn = document.getElementById('btnToggle3D');
+      const texto = document.getElementById('textoToggle3D');
+
+      efeito3DAtivo = !efeito3DAtivo;
+
+      if (efeito3DAtivo) {
+        ativarEfeito3D();
+        btn.classList.remove('inativo');
+        btn.classList.add('ativo');
+        texto.textContent = '3D ON';
+      } else {
+        desativarEfeito3D();
+        btn.classList.remove('ativo');
+        btn.classList.add('inativo');
+        texto.textContent = '3D OFF';
+      }
+    }
+
+    // ===== TOGGLE ANIMAÇÕES GERAIS =====
+    let animacoesAtivas = false;
+
+    function toggleAnimacoes() {
+      const btn = document.getElementById('btnToggleAnim');
+      const texto = document.getElementById('textoToggleAnim');
+
+      animacoesAtivas = !animacoesAtivas;
+
+      if (animacoesAtivas) {
+        document.body.classList.remove('animacoes-desativadas');
+        btn.classList.remove('inativo');
+        btn.classList.add('ativo');
+        texto.textContent = 'ANIMAÇÕES ON';
+      } else {
+        document.body.classList.add('animacoes-desativadas');
+        btn.classList.remove('ativo');
+        btn.classList.add('inativo');
+        texto.textContent = 'ANIMAÇÕES OFF';
+      }
+    }
+
+    // ===== TOGGLE BORDA DE RARIDADE =====
+    let bordaAtiva = false;
+
+    function toggleBorda() {
+      const btn = document.getElementById('btnToggleBorda');
+      const texto = document.getElementById('textoToggleBorda');
+
+      bordaAtiva = !bordaAtiva;
+
+      if (bordaAtiva) {
+        document.body.classList.remove('borda-desativada');
+        btn.classList.remove('inativo');
+        btn.classList.add('ativo');
+        texto.textContent = 'BORDA ON';
+      } else {
+        document.body.classList.add('borda-desativada');
+        btn.classList.remove('ativo');
+        btn.classList.add('inativo');
+        texto.textContent = 'BORDA OFF';
+      }
+    }
+
+    // ===== MENU DE CONFIGURACOES =====
+    let menuConfigAberto = false;
+
+    function toggleMenuConfig() {
+      const menu = document.getElementById('menuConfig');
+      const overlay = document.getElementById('overlayConfig');
+      const btn = document.getElementById('btnConfig');
+
+      menuConfigAberto = !menuConfigAberto;
+
+      if (menuConfigAberto) {
+        menu.classList.add('aberto');
+        overlay.classList.add('ativo');
+        btn.classList.add('girando');
+      } else {
+        menu.classList.remove('aberto');
+        overlay.classList.remove('ativo');
+        btn.classList.remove('girando');
+      }
+    }
+
+    function fecharMenuConfig() {
+      const menu = document.getElementById('menuConfig');
+      const overlay = document.getElementById('overlayConfig');
+      const btn = document.getElementById('btnConfig');
+
+      menuConfigAberto = false;
+      menu.classList.remove('aberto');
+      overlay.classList.remove('ativo');
+      btn.classList.remove('girando');
+    }
+
+
+
+    // ===== TOGGLE TEMA CLARO/ESCURO =====
+    let temaEscuro = false;
+
+    function toggleTema() {
+      const btn = document.getElementById('btnToggleTema');
+      const texto = document.getElementById('textoToggleTema');
+
+      temaEscuro = !temaEscuro;
+
+      if (temaEscuro) {
+        document.body.setAttribute('data-theme', 'dark');
+        btn.classList.remove('inativo');
+        btn.classList.add('ativo');
+        texto.textContent = '🌙 ESCURO';
+        localStorage.setItem('temaCartas', 'dark');
+      } else {
+        document.body.removeAttribute('data-theme');
+        btn.classList.remove('ativo');
+        btn.classList.add('inativo');
+        texto.textContent = '☀️ CLARO';
+        localStorage.setItem('temaCartas', 'light');
+      }
+    }
+
+    // Carregar tema salvo
+    function carregarTema() {
+      const temaSalvo = localStorage.getItem('temaCartas');
+      if (temaSalvo === 'dark') {
+        toggleTema();
+      }
+    }
+
+    // Iniciar tudo desativado por padrão
+    document.body.classList.add('animacoes-desativadas');
+    document.body.classList.add('borda-desativada');
+
+    // Carregar tema ao iniciar
+    carregarTema();
+
+
+
+    // ===== RASTREAR POSIÇÃO DO MOUSE PARA EFEITO DE LUZ =====
+    (function() {
+      const carta = document.querySelector('.carta');
+      carta.addEventListener('mousemove', (e) => {
+        const rect = carta.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        carta.style.setProperty('--mouse-x', x + '%');
+        carta.style.setProperty('--mouse-y', y + '%');
+      });
+    })();
+
+</script>
+
+  <!-- Overlay escuro para menu de config -->
+  <div class="overlay-config" id="overlayConfig" onclick="fecharMenuConfig()"></div>
+
+  <!-- Botão de Configurações (Engrenagem) -->
+  <button class="btn-config" id="btnConfig" onclick="toggleMenuConfig()" title="Configurações">
+    ⚙️
+  </button>
+
+  <!-- Menu de Configurações (expande ao clicar na engrenagem) -->
+  <div class="menu-config" id="menuConfig">
+    <button class="btn-toggle inativo" id="btnToggle3D" onclick="toggleEfeito3D()">
+      <span class="indicador"></span>
+      <span id="textoToggle3D">3D OFF</span>
+    </button>
+    <button class="btn-toggle inativo" id="btnToggleAnim" onclick="toggleAnimacoes()">
+      <span class="indicador"></span>
+      <span id="textoToggleAnim">ANIMAÇÕES OFF</span>
+    </button>
+    <button class="btn-toggle inativo" id="btnToggleBorda" onclick="toggleBorda()">
+      <span class="indicador"></span>
+      <span id="textoToggleBorda">BORDA OFF</span>
+    </button>
+    <button class="btn-toggle inativo" id="btnToggleTema" onclick="toggleTema()">
+      <span class="indicador"></span>
+      <span id="textoToggleTema">☀️ CLARO</span>
+    </button>
+  </div>
+
+</body>
+</html>
