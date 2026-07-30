@@ -1687,16 +1687,6 @@
 
 </style>
 <base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
-<base target="_blank">
 </head>
 <body>
   <div class="fundo-cartas" id="fundoCartas">
@@ -1751,11 +1741,13 @@
         </div>
         <div class="drop">Clique ou arraste a arte do seu personagem aqui</div>
         <input type="file" id="arquivo" accept="image/*" hidden>
-        <div class="arte-hint" id="arteHint">🖱 Arraste para mover | ⚙ Use os controles</div>
+        <div class="arte-hint" id="arteHint">🖱 Arraste para mover | +/- Zoom | 🔅/🔆 Desfoque | ✋ Mover</div>
         <button class="arte-reset" id="arteReset" onclick="resetarImagem()" title="Resetar posição">↺</button>
         <div class="arte-controles" id="arteControles">
           <button onclick="zoomImagem(-0.1)" title="Zoom out">−</button>
           <button onclick="zoomImagem(0.1)" title="Zoom in">+</button>
+          <button onclick="ajustarBlur(-1)" title="Menos desfoque">🔅</button>
+          <button onclick="ajustarBlur(1)" title="Mais desfoque">🔆</button>
           <button onclick="toggleMover()" id="btnMover" title="Mover imagem">✋</button>
         </div>
       </div>
@@ -1832,10 +1824,56 @@
     }, true);
 
     function irParaBanco() {
-      window.location.href = 'file:///C:/Users/GabrielAriasCapitan/Desktop/tcc/arquivo.html';
+      window.location.href = 'banco_cartas.html';
     }
 
-    const icones = {
+    // ===== FUNÇÃO DE COMPRESSÃO DE IMAGEM =====
+function comprimirImagem(dataUrl, maxLargura, maxAltura, qualidade) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > maxLargura || h > maxAltura) {
+        const ratio = Math.min(maxLargura / w, maxAltura / h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', qualidade));
+    };
+    img.src = dataUrl;
+  });
+}
+
+// ===== FUNÇÃO PARA EXPORTAR CARTA COMO ARQUIVO JSON (fallback) =====
+function exportarCartaJSON(cartaData) {
+  const blob = new Blob([JSON.stringify(cartaData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `carta_${cartaData.nome.replace(/[^a-zA-Z0-9]/g, '_') || 'sem_nome'}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ===== FUNÇÃO PARA OBTER TAMANHO DO LOCALSTORAGE =====
+function tamanhoLocalStorageMB() {
+  let total = 0;
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key)) {
+      total += localStorage[key].length * 2;
+    }
+  }
+  return total / (1024 * 1024);
+}
+
+const icones = {
       "Fogo": "🔥", "Água": "💧", "Fantasmagórico": "👻", "Estudioso": "📚", "Radioativo": "☢️",
       "Natureza": "🌿", "Demoníaco": "😈", "Angelical": "😇", "Máquina": "⚙️", "Musical": "🎵",
       "Espadachim": "⚔️", "Monstro": "👹", "Lata de Tomate": "🍅", "Karatê": "🥋",
@@ -1863,6 +1901,7 @@
       scale: 1,
       x: 0,
       y: 0,
+      blur: 0,
       movendo: false,
       arrastando: false,
       startX: 0,
@@ -1884,6 +1923,10 @@
 
     function aplicarTransform() {
       arteWrapper.style.transform = `translate(${imgEstado.x}px, ${imgEstado.y}px) scale(${imgEstado.scale})`;
+      const imgEl = arteWrapper.querySelector('img');
+      if (imgEl) {
+        imgEl.style.filter = `blur(${imgEstado.blur}px)`;
+      }
     }
 
     function carregarImagem(file) {
@@ -1928,6 +1971,12 @@
     });
 
     // ===== CONTROLES DE IMAGEM =====
+    function ajustarBlur(delta) {
+      imgEstado.blur = Math.max(0, Math.min(20, imgEstado.blur + delta));
+      aplicarTransform();
+      mostrarControles();
+    }
+
     function zoomImagem(delta) {
       imgEstado.scale = Math.max(0.5, Math.min(3, imgEstado.scale + delta));
       aplicarTransform();
@@ -1943,7 +1992,7 @@
     }
 
     function resetarImagem() {
-      imgEstado = { scale: 1, x: 0, y: 0, movendo: false, arrastando: false, startX: 0, startY: 0 };
+      imgEstado = { scale: 1, x: 0, y: 0, blur: 0, movendo: false, arrastando: false, startX: 0, startY: 0 };
       aplicarTransform();
       zona.classList.remove("movendo");
       btnMover.style.background = "#fff";
@@ -2318,9 +2367,17 @@ nomeInput.addEventListener("input", () => {
       if (cartaData.imagem) {
         img.src = cartaData.imagem;
         textoArte.style.display = "none";
+        // Restaurar posição, zoom e blur salvos
+        imgEstado.x = cartaData.imgX || 0;
+        imgEstado.y = cartaData.imgY || 0;
+        imgEstado.scale = cartaData.imgScale || 1;
+        imgEstado.blur = cartaData.imgBlur || 0;
+        aplicarTransform();
       } else {
         img.src = "";
         textoArte.style.display = "flex";
+        imgEstado = { scale: 1, x: 0, y: 0, blur: 0, movendo: false, arrastando: false, startX: 0, startY: 0 };
+        aplicarTransform();
       }
 
       ataques.innerHTML = "";
@@ -2386,7 +2443,7 @@ nomeInput.addEventListener("input", () => {
         localStorage.setItem('bancoCartas', JSON.stringify(bancoCartas));
         alert("Carta atualizada com sucesso!");
         sairModoEdicao();
-        window.location.href = 'file:///C:/Users/GabrielAriasCapitan/Desktop/tcc/arquivo.html';
+        window.location.href = 'banco_cartas.html';
       }
     });
 
@@ -2409,12 +2466,28 @@ nomeInput.addEventListener("input", () => {
       }
     });
 
-    btnArquivar.addEventListener("click", () => {
+    btnArquivar.addEventListener("click", async () => {
+      // Coletar dados da carta
+      let imagemFinal = img.src || null;
+
+      // Comprimir imagem se for muito grande (mais de 500KB)
+      if (imagemFinal && imagemFinal.startsWith('data:image') && imagemFinal.length > 500000) {
+        try {
+          imagemFinal = await comprimirImagem(imagemFinal, 700, 525, 0.85);
+        } catch (e) {
+          console.error('Erro ao comprimir imagem:', e);
+        }
+      }
+
       const cartaData = {
         nome: document.querySelector(".nome").textContent,
         tipo: tipoCarta.value,
         hp: hpInput.value,
-        imagem: img.src || null,
+        imagem: imagemFinal,
+        imgX: imgEstado.x,
+        imgY: imgEstado.y,
+        imgScale: imgEstado.scale,
+        imgBlur: imgEstado.blur,
         ataques: Array.from(ataques.querySelectorAll(".linha-entrada")).map(l => ({
           tipo: l.dataset.cor,
           texto: l.querySelector(".linha-campo").textContent
@@ -2425,10 +2498,31 @@ nomeInput.addEventListener("input", () => {
 
       let bancoCartas = JSON.parse(localStorage.getItem('bancoCartas') || '[]');
       bancoCartas.push(cartaData);
-      localStorage.setItem('bancoCartas', JSON.stringify(bancoCartas));
 
-      alert("Carta arquivada no banco de dados com sucesso!");
-      window.location.href = 'file:///C:/Users/GabrielAriasCapitan/Desktop/tcc/arquivo.html';
+      try {
+        localStorage.setItem('bancoCartas', JSON.stringify(bancoCartas));
+        alert("✅ Carta arquivada no banco de dados com sucesso!");
+        window.location.href = 'banco_cartas.html';
+      } catch (e) {
+        console.error('Erro ao salvar no localStorage:', e);
+
+        if (e.name === 'QuotaExceededError') {
+          const mbUsado = tamanhoLocalStorageMB().toFixed(2);
+          const resposta = confirm(
+            '⚠️ O armazenamento local está cheio! (' + mbUsado + ' MB usados)\n\n' +
+            'Não foi possível salvar a carta no banco.\n\n' +
+            'Deseja baixar a carta como arquivo JSON para importar depois?\n' +
+            '(Dica: use o botão "🗜️ Comprimir Imagens" no banco de cartas para liberar espaço)'
+          );
+
+          if (resposta) {
+            exportarCartaJSON(cartaData);
+            alert('📥 Carta baixada! Salve o arquivo .json e importe no banco de cartas quando houver espaço.');
+          }
+        } else {
+          alert('❌ Erro ao salvar: ' + e.message);
+        }
+      }
     });
 
     // Verificar se veio do banco para edição
